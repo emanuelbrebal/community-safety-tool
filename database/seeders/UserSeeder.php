@@ -30,6 +30,16 @@ class UserSeeder extends Seeder
         ];
 
         
-        DB::table('users')->insert($users);
+        foreach ($users as $user) {
+            $userId = DB::table('users')->insertGetId($user);
+
+            DB::table('community_user')->insert([
+                'user_id' => $userId,
+                'community_id' => 1,
+                'role' => 'morador',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
     }
 }

@@ -50,6 +50,11 @@ class RegisterService
         ]);
     }
 
+    public function attachCommunity(User $user, $communityId): void
+    {
+        $user->communities()->syncWithoutDetaching([(int) $communityId => ['role' => 'morador']]);
+    }
+
     public function createHousingProfilesAnswers(Request $request, User $user, Address $address)
     {
         foreach ($request->housing_questions as $questionId => $value) {

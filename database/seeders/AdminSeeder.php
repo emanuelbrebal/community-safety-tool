@@ -22,12 +22,28 @@ class AdminSeeder extends Seeder
                 'email' => 'admin1@email.com',
                 'mobile_number' => '82999654909',
                 'password' => Hash::make('123'),
-                'community_id' => 1,
                 'active' => true,
-                'profile_picture' => "img/admin-placeholder.png"
+                'profile_picture' => "img/admin-placeholder.png",
+                'community_id' => 1,
             ],
         ];
-        
-        DB::table('admin')->insert($admins);
+
+        foreach ($admins as $admin) {
+            $communityId = $admin['community_id'];
+            unset($admin['community_id']);
+
+            $userId = DB::table('users')->insertGetId($admin + [
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            DB::table('community_user')->insert([
+                'user_id' => $userId,
+                'community_id' => $communityId,
+                'role' => 'admin',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
     }
 }

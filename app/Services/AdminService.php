@@ -30,8 +30,7 @@ class AdminService
             'email' => $request->email,
             'mobile_number' => $request->mobile_number,
             'password' => $password,
-            'profile_picture' => $path,
-            'community_id' => $admin->community_id
+            'profile_picture' => $path
         ]);
     }
 

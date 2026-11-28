@@ -6,7 +6,6 @@ use App\Models\Publication;
 use App\Models\PublicationMedia;
 use App\Models\PublicationAddress;
 use App\Models\User;
-use App\Models\UserPublication;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -83,15 +82,6 @@ class PublicationService
         };
 
         return $publication_media;
-    }
-
-    public function createUserPublication(Publication $publication)
-    {
-        $user_id = $this->userService->getUserID();
-        return $user_publication = UserPublication::create([
-            'user_id' => $user_id,
-            'publication_id' => $publication->id
-        ]);
     }
 
     public function deactivatePublication($id)

@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Comment extends Model
 {
@@ -19,13 +18,13 @@ class Comment extends Model
         'user_id'
     ];
 
-    public function publication_id(): BelongsTo
+    public function publication(): BelongsTo
     {
-        return $this->belongsTo(Publication::class, 'id', 'publication_id');
+        return $this->belongsTo(Publication::class);
     }
 
-    public function user_id(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'id', 'user_id');
+        return $this->belongsTo(User::class);
     }
 }

@@ -31,6 +31,7 @@ class RegisterController extends Controller
             DB::beginTransaction();
             $user = $this->registerService->createUser($request);
             $address = $this->registerService->createAddress($request, $user);
+            $this->registerService->attachCommunity($user, $request->community_id);
             $this->registerService->createHousingProfilesAnswers($request, $user, $address);
             DB::commit();
             return redirect()->route('redirectHome')->with('success', 'Cadastro realizado com sucesso! Faça Login para continuar.');
