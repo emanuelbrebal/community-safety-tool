@@ -189,15 +189,6 @@ class RedirectController extends Controller
         ]);
     }
 
-    public function redirectAdminRegister()
-    {
-        $communities = Community::where('active', true)->get();
-
-        return Inertia::render('Registers/AdminRegister', [
-            'communities' => $communities
-        ]);
-    }
-
     public function redirectUpdateAdmin($id)
     {
         $admin = $this->adminService->getAdmin($id);
