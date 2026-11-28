@@ -20,18 +20,6 @@ class AdminController extends Controller
         $this->registerService = $register_service;
     }
 
-    public function registerAdmin(Request $request)
-    {
-        try {
-            DB::beginTransaction();
-            $this->registerService->createAdmin($request);
-            DB::commit();
-            return redirect()->route('redirectHome')->with('success', 'Administrador registrado com sucesso!');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()->with('error', 'Erro ao registrar o administrado!');
-        }
-    }
     public function updateAdmin(Request $request, $id)
     {
         try {

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Admin;
+use App\Models\User;
 use App\Models\Community;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -24,7 +24,7 @@ class AdminRegisterFechadoTest extends TestCase
         ]);
 
         $this->assertContains($response->getStatusCode(), [404, 405]);
-        $this->assertDatabaseMissing('admin', ['email' => 'invasor@example.com']);
+        $this->assertDatabaseMissing('users', ['email' => 'invasor@example.com']);
     }
 
     public function test_pagina_publica_de_cadastro_de_admin_nao_existe(): void
@@ -47,8 +47,9 @@ class AdminRegisterFechadoTest extends TestCase
             '--password' => 'senha-forte-123',
         ])->assertSuccessful();
 
-        $admin = Admin::where('email', 'sindico@example.com')->firstOrFail();
-        $this->assertSame($alvo->id, (int) $admin->community_id);
+        $admin = User::where('email', 'sindico@example.com')->firstOrFail();
+        $this->assertTrue($admin->isAdminOf($alvo));
+        $this->assertSame(1, $admin->communities()->count());
         $this->assertNotSame('senha-forte-123', $admin->password);
     }
 
@@ -64,6 +65,6 @@ class AdminRegisterFechadoTest extends TestCase
             '--password' => 'senha-forte-123',
         ])->assertFailed();
 
-        $this->assertDatabaseMissing('admin', ['email' => 'x@example.com']);
+        $this->assertDatabaseMissing('users', ['email' => 'x@example.com']);
     }
 }

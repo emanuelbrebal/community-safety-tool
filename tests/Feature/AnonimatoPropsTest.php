@@ -61,6 +61,8 @@ class AnonimatoPropsTest extends TestCase
             'profile_picture' => 'img/foto.png',
         ]);
 
+        $user->communities()->attach($this->comunidade->id, ['role' => 'morador']);
+
         Address::create([
             'community_id' => $this->comunidade->id,
             'zip_code' => '57000000',
@@ -101,16 +103,18 @@ class AnonimatoPropsTest extends TestCase
 
     private function criarAdmin(Community $comunidade): Admin
     {
-        return Admin::create([
+        $user = User::create([
             'cpf' => '55566677788',
             'first_name' => 'Sindica',
             'surname' => 'Teste',
             'email' => 'sindica@example.com',
             'mobile_number' => '82900000000',
             'password' => 'senha-forte-123',
-            'community_id' => $comunidade->id,
             'profile_picture' => 'img/admin.png',
         ]);
+        $user->communities()->attach($comunidade->id, ['role' => 'admin']);
+
+        return Admin::findOrFail($user->id);
     }
 
     private function publicacaoNaHome(array $publicacoes, int $id): array

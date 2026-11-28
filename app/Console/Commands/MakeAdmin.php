@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Admin;
+use App\Models\User;
 use App\Models\Community;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class MakeAdmin extends Command
@@ -41,10 +41,10 @@ class MakeAdmin extends Command
         ];
 
         $validator = Validator::make($data, [
-            'email' => ['required', 'email', 'unique:admin,email'],
+            'email' => ['required', 'email', 'unique:users,email'],
             'first_name' => ['required', 'string', 'max:255'],
             'surname' => ['required', 'string', 'max:255'],
-            'cpf' => ['required', 'string', 'max:255', 'unique:admin,cpf'],
+            'cpf' => ['required', 'string', 'max:255', 'unique:users,cpf'],
             'mobile_number' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'min:8'],
         ]);
@@ -57,12 +57,15 @@ class MakeAdmin extends Command
             return self::FAILURE;
         }
 
-        Admin::create([
-            ...$data,
-            'password' => Hash::make($data['password']),
-            'community_id' => $community->id,
-            'profile_picture' => 'img/admin-placeholder.png',
-        ]);
+        DB::transaction(function () use ($data, $community) {
+            $user = User::create([
+                ...$data,
+                'password' => $data['password'],
+                'profile_picture' => 'img/admin-placeholder.png',
+            ]);
+
+            $user->communities()->attach($community->id, ['role' => 'admin']);
+        });
 
         $this->info("Administrador {$data['email']} criado na comunidade \"{$community->community}\".");
 

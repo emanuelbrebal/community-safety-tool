@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
@@ -79,5 +80,29 @@ class User extends Authenticatable
     public function comment_id(): HasMany
     {
         return $this->hasMany(Comment::class, 'user_id', 'id');
+    }
+
+    public function communities(): BelongsToMany
+    {
+        return $this->belongsToMany(Community::class, 'community_user', 'user_id', 'community_id')
+            ->withPivot('role')
+            ->withTimestamps();
+    }
+
+    public function isAdminOf(Community|int $community): bool
+    {
+        $communityId = $community instanceof Community ? $community->id : $community;
+
+        return $this->communities()
+            ->where('communities.id', $communityId)
+            ->wherePivot('role', 'admin')
+            ->exists();
+    }
+
+    public function isMemberOf(Community|int $community): bool
+    {
+        $communityId = $community instanceof Community ? $community->id : $community;
+
+        return $this->communities()->where('communities.id', $communityId)->exists();
     }
 }

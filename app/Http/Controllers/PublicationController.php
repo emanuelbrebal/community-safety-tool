@@ -29,7 +29,6 @@ class PublicationController extends Controller
         try {
             DB::beginTransaction();
             $publication = $this->publicationService->createPublication($request);
-            $this->publicationService->createUserPublication($publication);
             DB::commit();
             return redirect()->route('redirectHome')->with('success', 'Publicação criada com sucesso!');
         } catch (\Exception $e) {
