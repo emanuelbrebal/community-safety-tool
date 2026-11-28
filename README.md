@@ -1,5 +1,7 @@
 # ComunidadeAlerta
 
+[![CI](https://github.com/emanuelbrebal/community-safety-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/emanuelbrebal/community-safety-tool/actions/workflows/ci.yml)
+
 Quadro de avisos digital para condomínios e comunidades. Moradores registram ocorrências (vazamento, lâmpada queimada, barulho, segurança) em um lugar organizado e fácil de achar, em vez de perdê-las no histórico de um grupo de WhatsApp. A publicação pode ser anônima.
 
 > **Status: em reformulação.** O projeto nasceu como trabalho acadêmico e está sendo refeito como projeto de portfólio. O plano está nas [Milestones](https://github.com/emanuelbrebal/community-safety-tool/milestones) do repositório. Este README descreve só o que existe no código hoje.

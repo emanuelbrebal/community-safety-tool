@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: comunidade_alerta_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_pgsql, pgsql, fileinfo
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Instalar dependências JS
+        run: npm ci
+
+      # O package-lock.json foi gerado no Windows e só traz o binário nativo do
+      # rollup para win32 (bug conhecido do npm com dependências opcionais).
+      - name: Binário nativo do rollup para Linux
+        run: npm install --no-save --no-audit --no-fund @rollup/rollup-linux-x64-gnu@4.40.0
+
+      # O front importa imagens de storage/ via Vite. O logo do login não está
+      # versionado; em CI usamos o placeholder para o build não quebrar.
+      - name: Preparar imagens para o build
+        run: |
+          php artisan storage:link
+          cp "storage/app/public/img/profile-picture-placeholder.png" "storage/app/public/img/Logo Comunidade Alerta Login.png"
+
+      - name: Build do front
+        run: npm run build
+
+      - name: Testes
+        run: php artisan test
