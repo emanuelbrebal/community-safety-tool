@@ -120,7 +120,7 @@ class PublicationService
 
     public function getRelevantPublications($community_id)
     {
-        return Publication::with('user', 'incident', 'urgency', 'media', 'address', 'community')
+        return Publication::with('user:id,first_name,surname,profile_picture', 'incident', 'urgency', 'media', 'address', 'community')
             ->where('community_id', $community_id)
             ->where('active', true)
             ->where('created_at', '>=', Carbon::now()->subMonth())

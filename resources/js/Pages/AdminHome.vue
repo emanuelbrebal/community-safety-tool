@@ -61,13 +61,13 @@ const navigation = {
       <div class="d-flex justify-content-between" id="author-content">
         <div class="profile-pic">
           <img
-            v-if="!publication.anonymous"
-            :src="`/storage/${publication.user.profile_picture}`"
+            v-if="publication.author"
+            :src="`/storage/${publication.author.profile_picture}`"
             alt="Foto de perfil do autor da publicação"
             class="img-fluid author-profile-picture"
           />
           <img
-            v-if="publication.anonymous"
+            v-if="!publication.author"
             :src="`/storage/img/profile-picture-placeholder.png`"
             alt="Foto de perfil do autor da publicação"
             class="img-fluid author-profile-picture"
@@ -77,8 +77,8 @@ const navigation = {
           Autor:
           {{
             publication.anonymous
-              ? "Anônimo"
-              : publication.user?.first_name ?? "Anônimo"
+              ? "Anônimo" + (publication.author ? ` (visível à moderação: ${publication.author.first_name})` : "")
+              : publication.author?.first_name ?? "Anônimo"
           }}
           <br />
           Endereço do Autor:
@@ -93,7 +93,7 @@ const navigation = {
             data-bs-toggle="modal"
             :data-bs-target="'#modal_options_' + publication.id"
             @click.prevent
-            v-if="publication.user_id == user_id || publication.community_id == admin_community_id"
+            v-if="publication.can_manage"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
