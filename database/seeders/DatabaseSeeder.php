@@ -22,5 +22,9 @@ class DatabaseSeeder extends Seeder
             UrgencySeeder::class,
             IncidentSeeder::class,
         ]);
+
+        if (config('app.demo')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

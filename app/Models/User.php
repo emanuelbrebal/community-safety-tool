@@ -60,6 +60,7 @@ class User extends Authenticatable
             'terms_accepted_at' => 'datetime',
             'password' => 'hashed',
             'active' => 'boolean',
+            'is_demo' => 'boolean',
         ];
     }
 

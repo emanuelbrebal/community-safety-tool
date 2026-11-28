@@ -19,7 +19,8 @@ class UserService
 
         $password = $user->password;
 
-        if ($request->password) {
+        // Contas de demonstração não trocam senha nem e-mail.
+        if ($request->password && ! $user->is_demo) {
             $password = Hash::make($request->password);
         }
 
@@ -31,7 +32,7 @@ class UserService
         $user->update([
             'first_name' => $request->first_name,
             'surname' => $request->surname,
-            'email' => $request->email,
+            'email' => $user->is_demo ? $user->email : $request->email,
             'mobile_number' => $request->mobile_number,
             'password' => $password,
             'profile_picture' => $path

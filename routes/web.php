@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\RedirectController;
@@ -8,6 +9,9 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\UserController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+
+// Modo demonstração (404 quando APP_DEMO=false)
+Route::post('/demo/{perfil}', [DemoController::class, 'login'])->name('demoLogin');
 
 // Visitantes
 Route::middleware('guest')->group(function () {

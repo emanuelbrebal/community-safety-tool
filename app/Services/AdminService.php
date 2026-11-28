@@ -14,7 +14,8 @@ class AdminService
 
         $password = $admin->password;
 
-        if ($request->password) {
+        // Contas de demonstração não trocam senha nem e-mail.
+        if ($request->password && ! $admin->is_demo) {
             $password = Hash::make($request->password);
         }
 
@@ -26,7 +27,7 @@ class AdminService
         return $admin->update([
             'first_name' => $request->first_name,
             'surname' => $request->surname,
-            'email' => $request->email,
+            'email' => $admin->is_demo ? $admin->email : $request->email,
             'mobile_number' => $request->mobile_number,
             'password' => $password,
             'profile_picture' => $path
