@@ -57,4 +57,23 @@ class LandingTest extends TestCase
         $this->actingAs($user)->get('/')->assertRedirect(route('redirectHome'));
         $this->assertSame('/feed', route('redirectHome', [], false));
     }
+
+    public function test_landing_tem_meta_de_seo_og_twitter_e_imagens_com_alt(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        foreach (['<title>', 'name="description"', 'property="og:title"', 'property="og:image"', 'og:image:width" content="1200"',
+                  'og:image:height" content="630"', 'name="twitter:card" content="summary_large_image"', 'rel="canonical"', 'rel="icon"'] as $trecho) {
+            $this->assertStringContainsString($trecho, $html);
+        }
+
+        preg_match_all('/<img\b[^>]*>/i', $html, $imgs);
+        $this->assertNotEmpty($imgs[0]);
+        foreach ($imgs[0] as $img) {
+            $this->assertMatchesRegularExpression('/\balt="[^"]+"/', $img);
+        }
+
+        $this->assertFileExists(public_path('og.png'));
+        $this->assertSame([1200, 630], array_slice(getimagesize(public_path('og.png')), 0, 2));
+    }
 }
