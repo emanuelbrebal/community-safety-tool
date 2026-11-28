@@ -27,20 +27,26 @@ Comentários, curtidas, histórico de status, notificações e qualquer mapa de 
 - Ziggy ^2.5 (rotas nomeadas no front)
 - Banco: o padrão em `config/database.php` é SQLite; as migrations foram escritas com PostgreSQL em mente
 
-## Como rodar hoje
+## Como rodar
 
-Ainda não há `.env.example` nem ambiente em Docker no repositório (ambos estão previstos na Milestone da Fase 1).
+Com Docker e [Laravel Sail](https://laravel.com/docs/sail) (PostgreSQL incluso):
 
 ```bash
-composer install
-npm install
-# crie um .env a partir de um projeto Laravel padrão e rode:
-php artisan key:generate
-# configure o banco no .env (DB_CONNECTION, DB_DATABASE etc.)
-php artisan migrate --seed
-npm run dev        # em um terminal
-php artisan serve  # em outro
+cp .env.example .env
+composer install && npm install
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate && ./vendor/bin/sail artisan migrate:fresh --seed
 ```
+
+Depois rode `./vendor/bin/sail npm run dev` e acesse `http://localhost`.
+
+Sem Docker: aponte `DB_HOST=127.0.0.1` (e usuário/senha/banco) no `.env` para um PostgreSQL local, rode `php artisan key:generate`, `php artisan migrate:fresh --seed`, `npm run dev` e `php artisan serve`.
+
+Observações:
+
+- O `.env.example` usa `SESSION_DRIVER=file`, porque o projeto não tem migration da tabela `sessions`.
+- `npm run build` em clone limpo depende de `php artisan storage:link` e de imagens que hoje não estão versionadas (ex.: `storage/app/public/img/Logo Comunidade Alerta Login.png`); sem elas o build falha.
+- Os seeders criam contas de desenvolvimento com senha fraca; não use em produção.
 
 ## Contribuindo
 
