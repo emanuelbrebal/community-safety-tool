@@ -26,7 +26,6 @@ class AdminService
         return $admin->update([
             'first_name' => $request->first_name,
             'surname' => $request->surname,
-            'cpf' =>$request->cpf,
             'email' => $request->email,
             'mobile_number' => $request->mobile_number,
             'password' => $password,

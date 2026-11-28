@@ -12,7 +12,6 @@ const props = defineProps({
 const form = useForm({
   first_name: "",
   surname: "",
-  cpf: "",
   email: "",
   mobile_number: "",
   password: "",
@@ -22,7 +21,6 @@ const form = useForm({
 onMounted(() => {
   form.first_name = props.admin.first_name;
   form.surname = props.admin.surname;
-  form.cpf = props.admin.cpf;
   form.email = props.admin.email;
   form.mobile_number = props.admin.mobile_number;
   form.profile_picture = props.admin.profile_picture;
@@ -101,11 +99,6 @@ function handleFileUpload(event) {
           />
         </div>
       </div>
-      <div class="mb-3 form-group">
-        <label for="cpf">CPF:</label>
-        <input type="text" class="form-control" v-model="form.cpf"  />
-      </div>
-
       <div class="mb-3 form-group">
         <label for="email">E-mail:</label>
         <input

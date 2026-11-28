@@ -9,7 +9,7 @@ class LoginService
 {
     public function authenticate(Request $request)
     {
-        $credentials = $request->only(['cpf', 'password']);
+        $credentials = $request->only(['email', 'password']);
 
         // Usuário banido (active = false) não entra.
         if (Auth::attempt($credentials + ['active' => true])) {

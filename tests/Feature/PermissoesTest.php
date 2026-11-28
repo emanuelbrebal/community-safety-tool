@@ -50,7 +50,7 @@ class PermissoesTest extends TestCase
     private function usuario(string $nome, Community $comunidade, string $papel): User
     {
         $user = User::create([
-            'first_name' => $nome, 'surname' => 'T', 'cpf' => "cpf-{$nome}", 'email' => "{$nome}@example.com",
+            'first_name' => $nome, 'surname' => 'T', 'email' => "{$nome}@example.com",
             'mobile_number' => '1', 'password' => 'senha-forte-123',
         ]);
         $user->communities()->attach($comunidade->id, ['role' => $papel]);

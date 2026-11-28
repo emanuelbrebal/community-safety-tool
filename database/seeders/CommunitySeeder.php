@@ -16,43 +16,53 @@ class CommunitySeeder extends Seeder
         $communities = [
             [
                 'community' => "Vale do Reginaldo",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'VALE2026'
             ],
             [
                 'community' => "Grota do Cigano",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'GROTA2026'
             ],
             [
                 'community' => "Grota da Alegria B",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'ALEGRIA2026'
             ],
             [
                 'community' => "Vila Brejal",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'BREJAL2026'
             ],
             [
                 'community' => "Área Vulnerabilizada do Vergel",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'VERGEL2026'
             ],
             [
                 'community' => "Conjunto Paraíso do Horto",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'HORTO2026'
             ],
             [
                 'community' => "Grota do Moreira",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'CODIGO7'
             ],
             [
                 'community' => "Chã de Bebedouro A",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'CODIGO8'
             ],
             [
                 'community' => "Alto São Rafael",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'CODIGO9'
             ],
             [
                 'community' => "Grota do Rafael",
-                'active' => true
+                'active' => true,
+                'invite_code' => 'CODIGO10'
             ]
         ];
 

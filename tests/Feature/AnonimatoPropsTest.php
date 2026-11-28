@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Address;
 use App\Models\Community;
-use App\Models\Gender;
 use App\Models\Incident;
 use App\Models\Publication;
 use App\Models\PublicationAddress;
@@ -33,8 +32,8 @@ class AnonimatoPropsTest extends TestCase
         $this->comunidade = Community::create(['community' => 'Residencial A', 'active' => true]);
         $this->outraComunidade = Community::create(['community' => 'Residencial B', 'active' => true]);
 
-        $this->autora = $this->criarMorador('Clara', 'clara.secreta@example.com', '99988877766', '82911112222');
-        $this->vizinho = $this->criarMorador('Bruno', 'bruno@example.com', '11122233344', '82933334444');
+        $this->autora = $this->criarMorador('Clara', 'clara.secreta@example.com', '82911112222');
+        $this->vizinho = $this->criarMorador('Bruno', 'bruno@example.com', '82933334444');
 
         $urgenciaId = DB::table('urgency')->insertGetId(['urgency' => 'Média', 'color' => '#ff0', 'description' => 'm']);
         $urgencia = Urgency::findOrFail($urgenciaId);
@@ -44,18 +43,13 @@ class AnonimatoPropsTest extends TestCase
         $this->aberta = $this->criarPublicacao($this->autora, $incidente, $urgencia, false, 'Aviso aberto');
     }
 
-    private function criarMorador(string $nome, string $email, string $cpf, string $celular): User
+    private function criarMorador(string $nome, string $email, string $celular): User
     {
-        $genero = Gender::firstOrCreate(['gender' => 'Outro']);
-
         $user = User::create([
             'first_name' => $nome,
             'surname' => 'Teste',
-            'cpf' => $cpf,
-            'gender_id' => $genero->id,
             'email' => $email,
             'mobile_number' => $celular,
-            'born_date' => '1990-05-17',
             'password' => 'senha-forte-123',
             'profile_picture' => 'img/foto.png',
         ]);
@@ -103,7 +97,6 @@ class AnonimatoPropsTest extends TestCase
     private function criarAdmin(Community $comunidade): User
     {
         $user = User::create([
-            'cpf' => '55566677788',
             'first_name' => 'Sindica',
             'surname' => 'Teste',
             'email' => 'sindica@example.com',
@@ -141,9 +134,7 @@ class AnonimatoPropsTest extends TestCase
         // Nada do autor anônimo pode aparecer em lugar nenhum da página.
         $conteudo = $response->getContent();
         $this->assertStringNotContainsString('clara.secreta@example.com', $conteudo);
-        $this->assertStringNotContainsString('99988877766', $conteudo);
         $this->assertStringNotContainsString('82911112222', $conteudo);
-        $this->assertStringNotContainsString('1990-05-17', $conteudo);
     }
 
     public function test_publicacao_aberta_mostra_so_dados_minimos_do_autor(): void
@@ -184,11 +175,9 @@ class AnonimatoPropsTest extends TestCase
             $this->assertSame($this->autora->id, $publicacao['author']['id']);
             $this->assertSame('Clara', $publicacao['author']['first_name']);
             $this->assertTrue($publicacao['can_manage']);
-            $this->assertArrayNotHasKey('cpf', $publicacao['author']);
             $this->assertArrayNotHasKey('email', $publicacao['author']);
         });
 
-        $this->assertStringNotContainsString('99988877766', $response->getContent());
         $this->assertStringNotContainsString('clara.secreta@example.com', $response->getContent());
     }
 
@@ -219,7 +208,7 @@ class AnonimatoPropsTest extends TestCase
         foreach ($dados as $chave => $valor) {
             $this->assertNotContains(
                 $chave,
-                ['cpf', 'email', 'mobile_number', 'born_date', 'password'],
+                ['email', 'mobile_number', 'password'],
                 "Chave sensível '{$chave}' encontrada em {$caminho}"
             );
 
@@ -233,7 +222,7 @@ class AnonimatoPropsTest extends TestCase
     {
         $array = $this->autora->fresh()->toArray();
 
-        foreach (['cpf', 'email', 'mobile_number', 'born_date', 'password'] as $campo) {
+        foreach (['email', 'mobile_number', 'password'] as $campo) {
             $this->assertArrayNotHasKey($campo, $array);
         }
     }

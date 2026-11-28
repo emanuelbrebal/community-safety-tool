@@ -8,13 +8,13 @@ Quadro de avisos digital para condomínios e comunidades. Moradores registram oc
 
 ## O que já funciona
 
-- Cadastro e login de moradores, ligados a uma comunidade.
-- Painel de administrador por comunidade, com login separado.
+- Cadastro por código de convite da comunidade (nome, e-mail, senha e aceite dos termos) e login por e-mail e senha.
+- Painel de administrador por comunidade (administrador é um usuário com papel `admin` na comunidade), no mesmo login.
 - Publicação de ocorrência com título, mensagem, tipo de incidente, urgência, data e hora, endereço, imagem e opção de publicar de forma anônima.
 - Edição, desativação e reativação de publicações.
 - Marcação de publicação como resolvida ("contatar autoridades").
 - Listagem de usuários e banimento/desbanimento pelo administrador.
-- Edição de dados pessoais, endereço e perfil de moradia do usuário.
+- Edição de dados pessoais do usuário.
 
 ## O que ainda não existe
 
@@ -48,7 +48,7 @@ Observações:
 
 - O `.env.example` usa `SESSION_DRIVER=file`, porque o projeto não tem migration da tabela `sessions`.
 - `npm run build` em clone limpo depende de `php artisan storage:link` e de imagens que hoje não estão versionadas (ex.: `storage/app/public/img/Logo Comunidade Alerta Login.png`); sem elas o build falha.
-- Os seeders criam contas de desenvolvimento com senha fraca; não use em produção.
+- Os seeders criam contas de desenvolvimento com senha fraca (`admin1@email.com` e `user1@email.com`, senha `123`) e códigos de convite fixos (ex.: `VALE2026`); não use em produção.
 
 ## Contribuindo
 

@@ -15,8 +15,7 @@ class MakeAdmin extends Command
         {community : ID ou nome de uma comunidade existente}
         {--first-name= : Nome}
         {--surname= : Sobrenome}
-        {--cpf= : CPF (campo obrigatório no schema atual)}
-        {--mobile= : Celular (campo obrigatório no schema atual)}
+        {--mobile= : Celular (opcional)}
         {--password= : Senha (se omitida, será perguntada)}';
 
     protected $description = 'Cria um administrador para uma comunidade existente';
@@ -35,8 +34,7 @@ class MakeAdmin extends Command
             'email' => $this->argument('email'),
             'first_name' => $this->option('first-name') ?? $this->ask('Nome'),
             'surname' => $this->option('surname') ?? $this->ask('Sobrenome'),
-            'cpf' => $this->option('cpf') ?? $this->ask('CPF'),
-            'mobile_number' => $this->option('mobile') ?? $this->ask('Celular'),
+            'mobile_number' => $this->option('mobile'),
             'password' => $this->option('password') ?? $this->secret('Senha'),
         ];
 
@@ -44,8 +42,7 @@ class MakeAdmin extends Command
             'email' => ['required', 'email', 'unique:users,email'],
             'first_name' => ['required', 'string', 'max:255'],
             'surname' => ['required', 'string', 'max:255'],
-            'cpf' => ['required', 'string', 'max:255', 'unique:users,cpf'],
-            'mobile_number' => ['required', 'string', 'max:255'],
+            'mobile_number' => ['nullable', 'string', 'max:255'],
             'password' => ['required', 'string', 'min:8'],
         ]);
 

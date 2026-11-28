@@ -15,7 +15,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             CommunitySeeder::class,
-            GenderSeeder::class,
             SectionTitleSeeder::class,
             HousingProfileQuestionsSeeder::class,
             AdminSeeder::class,

@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Resources\PublicationResource;
 use App\Models\Address;
 use App\Models\Community;
-use App\Models\Gender;
 use App\Models\HousingProfile;
 use App\Models\HousingProfileAnswer;
 use App\Models\Incident;
@@ -163,19 +162,7 @@ class RedirectController extends Controller
 
     public function redirectRegister()
     {
-        $genders = Gender::all();
-        $communities = Community::where('active', true)->get();
-        $housing_profile_questions = HousingProfile::with('section')
-            ->get()
-            ->groupBy(function ($item) {
-                return $item->section->section_title;
-            });
-
-        return Inertia::render('Registers/Register', [
-            'housing_profile_questions' => $housing_profile_questions,
-            'genders' => $genders,
-            'communities' => $communities
-        ]);
+        return Inertia::render('Registers/Register');
     }
 
     public function redirectUpdateUser(User $user)
@@ -189,12 +176,10 @@ class RedirectController extends Controller
     public function redirectUpdatePersonalInformation(User $user)
     {
         // Formulário de edição: os campos ocultos por padrão são necessários aqui.
-        $user = $this->userService->getUser($user->id)->makeVisible(['cpf', 'email', 'mobile_number', 'born_date']);
-        $genders = Gender::all();
+        $user = $this->userService->getUser($user->id)->makeVisible(['email', 'mobile_number']);
 
         return Inertia::render('User/UpdatePersonalInfo', [
-            'user' => $user,
-            'genders' => $genders
+            'user' => $user
         ]);
     }
     public function redirectUpdateUserAddress(User $user)
@@ -227,7 +212,7 @@ class RedirectController extends Controller
     public function redirectUpdateAdmin(User $user)
     {
         // Formulário de edição: os campos ocultos por padrão são necessários aqui.
-        $admin = $this->adminService->getAdmin($user->id)->makeVisible(['cpf', 'email', 'mobile_number']);
+        $admin = $this->adminService->getAdmin($user->id)->makeVisible(['email', 'mobile_number']);
 
         return Inertia::render('Admin/UpdateAdmin', [
             'admin_id' => $admin->id,

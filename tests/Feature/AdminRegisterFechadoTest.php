@@ -16,7 +16,6 @@ class AdminRegisterFechadoTest extends TestCase
         $response = $this->post('/admin/register-post', [
             'first_name' => 'Invasor',
             'surname' => 'X',
-            'cpf' => '000',
             'email' => 'invasor@example.com',
             'mobile_number' => '1',
             'password' => 'senha-forte-123',
@@ -42,7 +41,6 @@ class AdminRegisterFechadoTest extends TestCase
             'community' => (string) $alvo->id,
             '--first-name' => 'Maria',
             '--surname' => 'Silva',
-            '--cpf' => '11122233344',
             '--mobile' => '82999990000',
             '--password' => 'senha-forte-123',
         ])->assertSuccessful();
@@ -60,7 +58,6 @@ class AdminRegisterFechadoTest extends TestCase
             'community' => '9999',
             '--first-name' => 'A',
             '--surname' => 'B',
-            '--cpf' => '1',
             '--mobile' => '1',
             '--password' => 'senha-forte-123',
         ])->assertFailed();

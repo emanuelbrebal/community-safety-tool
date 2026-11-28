@@ -16,7 +16,6 @@ class AdminSeeder extends Seeder
     {
         $admins = [
             [
-                'cpf' => '1234',
                 'first_name' => 'Admin 1',
                 'surname' => 'da silva',
                 'email' => 'admin1@email.com',

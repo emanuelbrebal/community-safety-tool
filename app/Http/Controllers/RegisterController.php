@@ -2,19 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\UserRequest;
-use App\Models\Address;
-use App\Models\Community;
-use App\Models\Gender;
-use App\Models\HousingProfile;
-use App\Models\HousingProfileAnswer;
-use App\Models\User;
+use App\Http\Requests\RegisterRequest;
 use App\Services\RegisterService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Inertia\Inertia;
 
 class RegisterController extends Controller
 {
@@ -25,18 +15,16 @@ class RegisterController extends Controller
         $this->registerService = $register_service;
     }
 
-    public function createRegister(Request $request)
+    public function createRegister(RegisterRequest $request)
     {
         try {
             DB::beginTransaction();
-            $user = $this->registerService->createUser($request);
-            $address = $this->registerService->createAddress($request, $user);
-            $this->registerService->attachCommunity($user, $request->community_id);
-            $this->registerService->createHousingProfilesAnswers($request, $user, $address);
+            $this->registerService->createUser($request->validated());
             DB::commit();
-            return redirect()->route('redirectHome')->with('success', 'Cadastro realizado com sucesso! Faça Login para continuar.');
+            return redirect()->route('redirectLoginUser')->with('success', 'Cadastro realizado com sucesso! Faça login para continuar.');
         } catch (\Exception $e) {
             DB::rollback();
+            report($e);
             return redirect()->back()->with('error', 'Erro ao cadastrar usuário!');
         }
     }

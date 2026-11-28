@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Address;
 use App\Models\Community;
-use App\Models\Gender;
 use App\Models\HousingProfile;
 use App\Models\HousingProfileAnswer;
 use App\Models\User;
@@ -32,7 +31,6 @@ class UserService
         $user->update([
             'first_name' => $request->first_name,
             'surname' => $request->surname,
-            'gender_id' => $request->gender_id,
             'email' => $request->email,
             'mobile_number' => $request->mobile_number,
             'password' => $password,
@@ -100,7 +98,7 @@ class UserService
 
     public function getUser($id)
     {
-        return User::with('gender', 'address')->findOrFail($id);
+        return User::with('address')->findOrFail($id);
     }
 
     public function getUserID()
