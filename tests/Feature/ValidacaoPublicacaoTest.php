@@ -26,7 +26,7 @@ class ValidacaoPublicacaoTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake('public');
+        Storage::fake('media');
 
         $this->comunidade = Community::create(['community' => 'A', 'active' => true]);
         $this->morador = User::create([
@@ -84,7 +84,7 @@ class ValidacaoPublicacaoTest extends TestCase
             ->assertSessionHasErrors('image');
 
         $this->assertSame(0, Publication::count());
-        $this->assertSame([], Storage::disk('public')->allFiles());
+        $this->assertSame([], Storage::disk('media')->allFiles());
     }
 
     public function test_html_disfarcado_de_png_e_rejeitado(): void
@@ -123,7 +123,7 @@ class ValidacaoPublicacaoTest extends TestCase
         $this->assertTrue((bool) $publicacao->anonymous);
 
         $path = PublicationMedia::where('publication_id', $publicacao->id)->value('path');
-        Storage::disk('public')->assertExists($path);
+        Storage::disk('media')->assertExists($path);
         $this->assertStringNotContainsString('script', $path);
         $this->assertMatchesRegularExpression('/\.(png|jpg|jpeg|webp)$/', $path);
     }
@@ -152,7 +152,7 @@ class ValidacaoPublicacaoTest extends TestCase
         $this->assertSame('Novo título', $publicacao->fresh()->title);
         $media = PublicationMedia::where('publication_id', $publicacao->id)->first();
         $this->assertNotNull($media);
-        Storage::disk('public')->assertExists($media->path);
+        Storage::disk('media')->assertExists($media->path);
 
         // Sem imagem na edição, a mídia existente é mantida.
         $this->actingAs($this->morador)
@@ -184,5 +184,20 @@ class ValidacaoPublicacaoTest extends TestCase
         $resposta->assertRedirect('/publication/create');
         $this->assertStringNotContainsString('SEGREDO-INTERNO-SQL', (string) session('error'));
         $this->assertNotEmpty(session('error'));
+    }
+
+    public function test_midia_vai_para_o_disco_media_e_a_url_vem_do_storage(): void
+    {
+        $this->actingAs($this->morador)
+            ->post('/publication/create-post', $this->dados(['image' => UploadedFile::fake()->image('a.png')]))
+            ->assertSessionHasNoErrors();
+
+        $path = PublicationMedia::value('path');
+        Storage::disk('media')->assertExists($path);
+
+        $this->actingAs($this->morador)->get('/')->assertInertia(function ($page) use ($path) {
+            $media = $page->toArray()['props']['publications'][0]['media'][0];
+            $this->assertSame(Storage::disk('media')->url($path), $media['url']);
+        });
     }
 }

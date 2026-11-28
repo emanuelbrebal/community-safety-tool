@@ -26,7 +26,7 @@ class UserService
 
         $path = $user->profile_picture;
         if ($request->hasFile('profile_picture')) {
-            $path = $request->file('profile_picture')->store('img', 'public');
+            $path = $request->file('profile_picture')->store('img', 'media');
         }
 
         $user->update([

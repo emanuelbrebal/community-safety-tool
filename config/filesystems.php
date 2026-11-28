@@ -30,6 +30,33 @@ return [
 
     'disks' => [
 
+        // Disco das mídias enviadas pelos usuários. MEDIA_DISK=local em desenvolvimento
+        // (storage/app/public, servido por /storage) e MEDIA_DISK=s3 em produção
+        // (Cloudflare R2 ou outro bucket S3-compatível, via AWS_* no .env).
+        // O driver s3 exige o pacote league/flysystem-aws-s3-v3.
+        'media' => env('MEDIA_DISK', 'local') === 's3'
+            ? [
+                'driver' => 's3',
+                'key' => env('AWS_ACCESS_KEY_ID'),
+                'secret' => env('AWS_SECRET_ACCESS_KEY'),
+                'region' => env('AWS_DEFAULT_REGION', 'auto'),
+                'bucket' => env('AWS_BUCKET'),
+                'url' => env('AWS_URL'),
+                'endpoint' => env('AWS_ENDPOINT'),
+                'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', true),
+                'visibility' => 'public',
+                'throw' => true,
+                'report' => false,
+            ]
+            : [
+                'driver' => 'local',
+                'root' => storage_path('app/public'),
+                'url' => '/storage',
+                'visibility' => 'public',
+                'throw' => false,
+                'report' => false,
+            ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

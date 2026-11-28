@@ -154,7 +154,7 @@ class AnonimatoPropsTest extends TestCase
 
                 $this->assertSame('Clara', $publicacao['author']['first_name']);
                 $this->assertEqualsCanonicalizing(
-                    ['id', 'first_name', 'surname', 'profile_picture'],
+                    ['id', 'first_name', 'surname', 'profile_picture', 'profile_picture_url'],
                     array_keys($publicacao['author'])
                 );
             });

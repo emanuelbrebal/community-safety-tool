@@ -59,7 +59,7 @@ const navigation = {
         <div class="profile-pic">
           <img
             v-if="publication.author"
-            :src="`/storage/${publication.author.profile_picture}`"
+            :src="publication.author.profile_picture_url"
             alt="Foto de perfil do autor da publicação"
             class="img-fluid author-profile-picture"
           />
@@ -211,7 +211,7 @@ const navigation = {
         <img 
         v-for="(media, index) in publication.media"
         :key="index"
-          :src="`/storage/${media.path}`"
+          :src="media.url"
           alt="Imagem da publicação"
           class="img-fluid media-preview"
         />

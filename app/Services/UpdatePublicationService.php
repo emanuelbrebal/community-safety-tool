@@ -54,7 +54,7 @@ class UpdatePublicationService
         $publication_media = $this->getPublicationMedia($publication);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('img', 'public');
+            $path = $request->file('image')->store('img', 'media');
 
             if ($publication_media === null) {
                 $publication_media = PublicationMedia::create([
