@@ -30,7 +30,7 @@ class ValidacaoPublicacaoTest extends TestCase
 
         $this->comunidade = Community::create(['community' => 'A', 'active' => true]);
         $this->morador = User::create([
-            'first_name' => 'Ana', 'surname' => 'T', 'cpf' => 'c1', 'email' => 'ana@example.com',
+            'first_name' => 'Ana', 'surname' => 'T', 'email' => 'ana@example.com',
             'mobile_number' => '1', 'password' => 'senha-forte-123',
         ]);
         $this->morador->communities()->attach($this->comunidade->id, ['role' => 'morador']);

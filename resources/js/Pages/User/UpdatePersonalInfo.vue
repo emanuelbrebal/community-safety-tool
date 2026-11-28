@@ -7,17 +7,13 @@ defineOptions({ layout: MainLayout });
 
 const props = defineProps({
   user: Object,
-  genders: Array,
 });
 
 const form = useForm({
   first_name: "",
   surname: "",
-  cpf: "",
-  gender_id: "",
   email: "",
   mobile_number: "",
-  born_date: "",
   password: "",
   profile_picture: null,
 });
@@ -25,11 +21,8 @@ const form = useForm({
 onMounted(() => {
   form.first_name = props.user.first_name;
   form.surname = props.user.surname;
-  form.cpf = props.user.cpf;
-  form.gender_id = props.user.gender_id;
   form.email = props.user.email;
   form.mobile_number = props.user.mobile_number;
-  form.born_date = props.user.born_date;
   form.profile_picture = props.user.profile_picture;
 });
 
@@ -95,19 +88,6 @@ function handleFileUpload(event) {
         </div>
       </div>
       <div class="mb-3 form-group">
-        <label for="cpf">CPF:</label>
-        <input type="text" class="form-control" v-model="form.cpf" />
-      </div>
-      <div class="mb-3 form-group">
-        <label for="gender_id">Gênero:</label>
-        <select v-model="form.gender_id" class="form-control" id="gender_id">
-          <option disabled value="">Selecione um gênero:</option>
-          <option v-for="gender in genders" :key="gender.id" :value="gender.id">
-            {{ gender.gender }}
-          </option>
-        </select>
-      </div>
-      <div class="mb-3 form-group">
         <label for="email">E-mail:</label>
         <input type="email" class="form-control" v-model="form.email" />
       </div>
@@ -119,10 +99,6 @@ function handleFileUpload(event) {
           v-model="form.mobile_number"
           max="11"
         />
-      </div>
-      <div class="mb-3 form-group">
-        <label for="born_date">Data de nascimento:</label>
-        <input type="date" class="form-control" v-model="form.born_date" />
       </div>
       <div class="mb-3 form-group">
         <label for="password">Senha:</label>

@@ -28,15 +28,12 @@ class User extends Authenticatable
     protected $fillable = [
         'first_name',
         'surname',
-        'cpf',
-        'gender_id',
         'email',
         'mobile_number',
-        'born_date',
-        'address_id',
         'password',
         'active',
-        'profile_picture'
+        'profile_picture',
+        'terms_accepted_at'
     ];
 
     /**
@@ -47,8 +44,6 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
-        'cpf',
-        'born_date',
         'mobile_number',
         'email',
     ];
@@ -62,14 +57,10 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
             'password' => 'hashed',
             'active' => 'boolean',
         ];
-    }
-
-    public function gender(): HasOne
-    {
-        return $this->hasOne(Gender::class, 'id', 'gender_id');
     }
 
     public function address(): HasOne

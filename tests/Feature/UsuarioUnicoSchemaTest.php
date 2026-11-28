@@ -20,7 +20,6 @@ class UsuarioUnicoSchemaTest extends TestCase
         return User::create([
             'first_name' => "Pessoa {$sufixo}",
             'surname' => 'Teste',
-            'cpf' => "cpf-{$sufixo}",
             'email' => "pessoa{$sufixo}@example.com",
             'mobile_number' => '82900000000',
             'password' => 'senha-forte-123',
@@ -90,7 +89,7 @@ class UsuarioUnicoSchemaTest extends TestCase
     public function test_migration_converte_dados_antigos_e_o_down_restaura(): void
     {
         // Volta ao esquema antigo (admin, users_publications, users_comments, user_id string).
-        Artisan::call('migrate:rollback', ['--step' => 1]);
+        Artisan::call('migrate:rollback', ['--step' => 2]);
         $this->assertTrue(Schema::hasTable('admin'));
 
         $now = now();
@@ -139,7 +138,6 @@ class UsuarioUnicoSchemaTest extends TestCase
         $this->assertSame(3, DB::table('users')->count(), 'admin com e-mail repetido reaproveita o usuário');
 
         $soAdmin = DB::table('users')->where('email', 'so-admin@example.com')->first();
-        $this->assertNull($soAdmin->gender_id);
         $this->assertTrue(Hash::check('segredo', $soAdmin->password), 'o hash da senha é preservado');
         $this->assertDatabaseHas('community_user', ['user_id' => $soAdmin->id, 'community_id' => 2, 'role' => 'admin']);
 
@@ -151,7 +149,7 @@ class UsuarioUnicoSchemaTest extends TestCase
         $this->assertSame(2, (int) DB::table('comments')->value('user_id'));
 
         // down(): o esquema antigo volta com os admins.
-        Artisan::call('migrate:rollback', ['--step' => 1]);
+        Artisan::call('migrate:rollback', ['--step' => 2]);
         $this->assertTrue(Schema::hasTable('admin'));
         $this->assertSame(2, DB::table('admin')->count());
         $this->assertSame('1', (string) DB::table('publications')->value('user_id'));
@@ -169,18 +167,18 @@ class UsuarioUnicoSchemaTest extends TestCase
         $admin = $this->novoUsuario('9');
         $admin->communities()->attach($a->id, ['role' => 'admin']);
 
-        $this->post('/login-post', ['cpf' => 'cpf-9', 'password' => 'senha-forte-123'])
+        $this->post('/login-post', ['email' => 'pessoa9@example.com', 'password' => 'senha-forte-123'])
             ->assertRedirect(route('redirectHome'));
         $this->assertAuthenticatedAs($admin);
 
         $this->post('/logout')->assertRedirect(route('redirectLoginUser'));
         $this->assertGuest();
 
-        $this->post('/login-post', ['cpf' => 'cpf-9', 'password' => 'errada']);
+        $this->post('/login-post', ['email' => 'pessoa9@example.com', 'password' => 'errada']);
         $this->assertGuest();
 
         $admin->update(['active' => false]);
-        $this->post('/login-post', ['cpf' => 'cpf-9', 'password' => 'senha-forte-123']);
+        $this->post('/login-post', ['email' => 'pessoa9@example.com', 'password' => 'senha-forte-123']);
         $this->assertGuest();
     }
 }

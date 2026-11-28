@@ -13,7 +13,8 @@ class Community extends Model
 
     protected $fillable = [
         'community',
-        'active'
+        'active',
+        'invite_code'
     ];
 
     public function addresses(): HasMany

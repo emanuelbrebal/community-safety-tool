@@ -6,7 +6,7 @@ import "../../../css/colors.css";
 defineOptions({ layout: LoginLayout });
 
 const form = useForm({
-  cpf: "",
+  email: "",
   password: "",
 });
 
@@ -16,16 +16,6 @@ const submit = () => {
 const register = () => {
   router.visit(route("redirectRegister"));
 };
-
-function formatCPF(e) {
-  let value = e.target.value.replace(/\D/g, '');
-  if (value.length > 11) value = value.slice(0, 11);
-  value = value.replace(/(\d{3})(\d)/, '$1.$2');
-  value = value.replace(/(\d{3})(\d)/, '$1.$2');
-  value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-  form.cpf = value;
-  e.target.value = value;
-}
 
 </script>
 
@@ -43,14 +33,14 @@ function formatCPF(e) {
             Login de Usuário
           </h1>
           <div class="mb-3">
-            <label for="cpf" class="form-label">CPF</label>
+            <label for="email" class="form-label">E-mail</label>
             <input
-              type="text"
+              type="email"
               class="form-control"
-              id="cpf"
-              name="cpf"
-              v-model="form.cpf"
-              @input="formatCPF"
+              id="email"
+              name="email"
+              v-model="form.email"
+              required
             />
           </div>
           <div class="mb-3">
