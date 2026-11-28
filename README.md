@@ -50,6 +50,10 @@ Observações:
 - `npm run build` em clone limpo depende de `php artisan storage:link` e de imagens que hoje não estão versionadas (ex.: `storage/app/public/img/Logo Comunidade Alerta Login.png`); sem elas o build falha.
 - Os seeders criam contas de desenvolvimento com senha fraca (`admin1@email.com` e `user1@email.com`, senha `123`) e códigos de convite fixos (ex.: `VALE2026`); não use em produção.
 
+## Modo demonstração
+
+Com `APP_DEMO=true` no `.env`, `php artisan db:seed` também cria a comunidade fictícia "Residencial Exemplo" (código de convite `DEMO2026`) com contas de morador e síndico e 12 publicações. As rotas `POST /demo/morador` e `POST /demo/sindico` entram nessas contas sem senha; com `APP_DEMO=false` elas retornam 404. `php artisan demo:reset` recria os dados e roda uma vez por dia no scheduler quando o modo demo está ligado. As contas demo não trocam senha nem e-mail.
+
 ## Contribuindo
 
 Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (disponível após o merge da issue F0-02) para o padrão de commits e branches.

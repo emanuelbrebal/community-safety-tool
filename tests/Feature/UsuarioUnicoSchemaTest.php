@@ -89,7 +89,7 @@ class UsuarioUnicoSchemaTest extends TestCase
     public function test_migration_converte_dados_antigos_e_o_down_restaura(): void
     {
         // Volta ao esquema antigo (admin, users_publications, users_comments, user_id string).
-        Artisan::call('migrate:rollback', ['--step' => 2]);
+        Artisan::call('migrate:rollback', ['--step' => 3]);
         $this->assertTrue(Schema::hasTable('admin'));
 
         $now = now();
@@ -149,7 +149,7 @@ class UsuarioUnicoSchemaTest extends TestCase
         $this->assertSame(2, (int) DB::table('comments')->value('user_id'));
 
         // down(): o esquema antigo volta com os admins.
-        Artisan::call('migrate:rollback', ['--step' => 2]);
+        Artisan::call('migrate:rollback', ['--step' => 3]);
         $this->assertTrue(Schema::hasTable('admin'));
         $this->assertSame(2, DB::table('admin')->count());
         $this->assertSame('1', (string) DB::table('publications')->value('user_id'));
