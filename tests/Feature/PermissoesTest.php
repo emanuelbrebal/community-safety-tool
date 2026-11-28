@@ -155,14 +155,14 @@ class PermissoesTest extends TestCase
         $this->moradorA1->update(['active' => false]);
 
         $this->actingAs($this->moradorA1)->post("/deactivate-publication/{$this->publicacaoA1->id}")->assertForbidden();
-        $this->actingAs($this->moradorA1)->get('/')->assertRedirect(route('redirectLoginUser'));
+        $this->actingAs($this->moradorA1)->get('/feed')->assertRedirect(route('redirectLoginUser'));
         $this->assertGuest();
     }
 
     public function test_home_escolhe_a_tela_pelo_papel(): void
     {
-        $this->actingAs($this->moradorA1)->get('/')->assertInertia(fn ($p) => $p->component('Home'));
-        $this->actingAs($this->adminA)->get('/')->assertInertia(fn ($p) => $p->component('AdminHome'));
+        $this->actingAs($this->moradorA1)->get('/feed')->assertInertia(fn ($p) => $p->component('Home'));
+        $this->actingAs($this->adminA)->get('/feed')->assertInertia(fn ($p) => $p->component('AdminHome'));
     }
 
     public function test_nao_ha_resquicios_dos_guards_e_rotas_antigas(): void

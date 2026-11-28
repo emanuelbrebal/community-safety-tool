@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\RedirectController;
@@ -9,6 +10,9 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\UserController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+
+// Landing pública; quem já está logado vai para o feed
+Route::get('/', [LandingController::class, 'show'])->name('landing');
 
 // Modo demonstração (404 quando APP_DEMO=false)
 Route::post('/demo/{perfil}', [DemoController::class, 'login'])->name('demoLogin');
@@ -28,7 +32,7 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Usuários logados
 Route::middleware('auth')->group(function () {
-    Route::get('/', [RedirectController::class, 'redirectHome'])->name('redirectHome');
+    Route::get('/feed', [RedirectController::class, 'redirectHome'])->name('redirectHome');
     Route::get('/publication/create', [RedirectController::class, 'redirectCreatePublication'])->name('redirectCreatePublication');
     Route::post('/publication/create-post', [PublicationController::class, 'createPublication'])->name('createPublication');
 
