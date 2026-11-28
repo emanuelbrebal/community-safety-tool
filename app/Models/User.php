@@ -42,6 +42,10 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'cpf',
+        'born_date',
+        'mobile_number',
+        'email',
     ];
 
     /**

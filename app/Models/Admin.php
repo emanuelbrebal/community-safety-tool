@@ -21,6 +21,13 @@ class Admin extends Authenticatable
         'active'
     ];
 
+    protected $hidden = [
+        'password',
+        'cpf',
+        'mobile_number',
+        'email',
+    ];
+
     public function community () {
         return $this->hasOne(Community::class, 'id', 'community_id'); 
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\PublicationResource;
 use App\Models\Address;
 use App\Models\Admin;
 use App\Models\Community;
@@ -48,19 +49,32 @@ class RedirectController extends Controller
             $publications = $this->publicationService->getRelevantPublications($user->community_id);
 
             return Inertia::render('AdminHome', [
-                'admin' => $user,
+                'admin' => $this->safeViewer($user),
                 'admin_community_id' => $user->community_id,
                 'community' => $community,
-                'publications' => $publications->toArray()
+                'publications' => PublicationResource::collection($publications)->resolve()
             ]);
         }
 
         return Inertia::render('Home', [
-            'user' => $user,
+            'user' => $this->safeViewer($user),
             'user_id' => $user->id,
             'community' => $community,
-            'publications' => $publications->toArray()
+            'publications' => PublicationResource::collection($publications)->resolve()
         ]);
+    }
+
+    /**
+     * Dados mínimos de quem está logado; nunca o model inteiro.
+     */
+    private function safeViewer($viewer): array
+    {
+        return [
+            'id' => $viewer->id,
+            'first_name' => $viewer->first_name,
+            'surname' => $viewer->surname,
+            'profile_picture' => $viewer->profile_picture,
+        ];
     }
 
     public function redirectListUsers()
@@ -95,7 +109,7 @@ class RedirectController extends Controller
     public function redirectUpdatePublication($id)
     {
 
-        $publication = Publication::with('user', 'incident', 'urgency', 'community')->findOrFail($id);
+        $publication = Publication::with('incident', 'urgency', 'community')->findOrFail($id);
         $publication_id = $publication->id;
         $publication_address = PublicationAddress::where('publication_id', $publication_id)->first();
         $publication_media = PublicationMedia::where('publication_id', $publication_id)->get();
@@ -154,7 +168,8 @@ class RedirectController extends Controller
     }
     public function redirectUpdatePersonalInformation($id)
     {
-        $user = $this->userService->getUser($id);
+        // Formulário de edição: os campos ocultos por padrão são necessários aqui.
+        $user = $this->userService->getUser($id)->makeVisible(['cpf', 'email', 'mobile_number', 'born_date']);
         $genders = Gender::all();
 
         return Inertia::render('User/UpdatePersonalInfo', [
@@ -191,7 +206,8 @@ class RedirectController extends Controller
 
     public function redirectUpdateAdmin($id)
     {
-        $admin = $this->adminService->getAdmin($id);
+        // Formulário de edição: os campos ocultos por padrão são necessários aqui.
+        $admin = $this->adminService->getAdmin($id)->makeVisible(['cpf', 'email', 'mobile_number']);
 
         return Inertia::render('Admin/UpdateAdmin', [
             'admin_id' => $admin->id,
