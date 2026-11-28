@@ -116,7 +116,7 @@ class AnonimatoPropsTest extends TestCase
 
     public function test_morador_nao_recebe_dados_do_autor_de_publicacao_anonima(): void
     {
-        $response = $this->actingAs($this->vizinho)->get('/');
+        $response = $this->actingAs($this->vizinho)->get('/feed');
 
         $response->assertOk();
 
@@ -139,7 +139,7 @@ class AnonimatoPropsTest extends TestCase
 
     public function test_publicacao_aberta_mostra_so_dados_minimos_do_autor(): void
     {
-        $this->actingAs($this->vizinho)->get('/')
+        $this->actingAs($this->vizinho)->get('/feed')
             ->assertInertia(function (Assert $page) {
                 $publicacao = $this->publicacaoNaHome($page->toArray()['props']['publications'], $this->aberta->id);
 
@@ -153,7 +153,7 @@ class AnonimatoPropsTest extends TestCase
 
     public function test_o_proprio_autor_recebe_is_mine(): void
     {
-        $this->actingAs($this->autora)->get('/')
+        $this->actingAs($this->autora)->get('/feed')
             ->assertInertia(function (Assert $page) {
                 $publicacao = $this->publicacaoNaHome($page->toArray()['props']['publications'], $this->anonima->id);
 
@@ -167,7 +167,7 @@ class AnonimatoPropsTest extends TestCase
     {
         $admin = $this->criarAdmin($this->comunidade);
 
-        $response = $this->actingAs($admin)->get('/');
+        $response = $this->actingAs($admin)->get('/feed');
 
         $response->assertOk()->assertInertia(function (Assert $page) {
             $publicacao = $this->publicacaoNaHome($page->toArray()['props']['publications'], $this->anonima->id);
@@ -185,7 +185,7 @@ class AnonimatoPropsTest extends TestCase
     {
         $admin = $this->criarAdmin($this->outraComunidade);
 
-        $this->actingAs($admin)->get('/')
+        $this->actingAs($admin)->get('/feed')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->has('publications', 0));
     }
@@ -195,7 +195,7 @@ class AnonimatoPropsTest extends TestCase
         $admin = $this->criarAdmin($this->comunidade);
 
         foreach ([$this->vizinho, $this->autora, $admin] as $ator) {
-            $response = $this->actingAs($ator)->get('/');
+            $response = $this->actingAs($ator)->get('/feed');
 
             $response->assertInertia(function (Assert $page) {
                 $this->assertNoSensitiveKeys($page->toArray()['props']);

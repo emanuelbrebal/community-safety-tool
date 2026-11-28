@@ -49,7 +49,7 @@ class ModoDemoTest extends TestCase
         $user = User::where('email', DemoSeeder::EMAIL_MORADOR)->firstOrFail();
         $this->assertAuthenticatedAs($user);
         $this->assertFalse($user->isAdminOf(Community::where('community', DemoSeeder::COMMUNITY)->first()));
-        $this->get('/')->assertInertia(fn ($p) => $p->component('Home'));
+        $this->get('/feed')->assertInertia(fn ($p) => $p->component('Home'));
     }
 
     public function test_demo_sindico_loga_como_admin_e_ve_o_autor_das_anonimas(): void
@@ -58,7 +58,7 @@ class ModoDemoTest extends TestCase
 
         $this->post('/demo/sindico')->assertRedirect(route('redirectHome'));
 
-        $this->get('/')->assertInertia(function ($page) {
+        $this->get('/feed')->assertInertia(function ($page) {
             $this->assertSame('AdminHome', $page->toArray()['component']);
             $anonimas = collect($page->toArray()['props']['publications'])->where('anonymous', true);
             $this->assertGreaterThan(0, $anonimas->count());
@@ -71,7 +71,7 @@ class ModoDemoTest extends TestCase
         $this->ligarDemo();
         $this->post('/demo/morador');
 
-        $this->get('/')->assertInertia(function ($page) {
+        $this->get('/feed')->assertInertia(function ($page) {
             $anonimas = collect($page->toArray()['props']['publications'])->where('anonymous', true);
             $this->assertGreaterThan(0, $anonimas->count());
             $this->assertTrue($anonimas->every(fn ($p) => $p['author'] === null));

@@ -9,17 +9,13 @@ class ExampleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_visitante_e_redirecionado_ao_login(): void
+    public function test_feed_exige_login(): void
     {
-        $response = $this->get('/');
-
-        $response->assertRedirect();
+        $this->get('/feed')->assertRedirect(route('redirectLoginUser'));
     }
 
     public function test_tela_de_login_responde(): void
     {
-        $response = $this->get('/login');
-
-        $response->assertOk();
+        $this->get('/login')->assertOk();
     }
 }
