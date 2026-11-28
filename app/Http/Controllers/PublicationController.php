@@ -8,6 +8,8 @@ use App\Models\PublicationAddress;
 use App\Models\PublicationMedia;
 use App\Services\PublicationService;
 use App\Services\UpdatePublicationService;
+use App\Http\Requests\StorePublicationRequest;
+use App\Http\Requests\UpdatePublicationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +26,7 @@ class PublicationController extends Controller
         $this->updatePublicationService = $update_publication_service;
     }
 
-    public function createPublication(Request $request)
+    public function createPublication(StorePublicationRequest $request)
     {
         try {
             DB::beginTransaction();
@@ -33,11 +35,12 @@ class PublicationController extends Controller
             return redirect()->route('redirectHome')->with('success', 'Publicação criada com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Algum erro aconteceu ao criar a publicação!' . $e->getMessage());
+            report($e);
+            return redirect()->back()->with('error', 'Algum erro aconteceu ao criar a publicação!');
         };
     }
 
-    public function updatePublication(Request $request, Publication $publication)
+    public function updatePublication(UpdatePublicationRequest $request, Publication $publication)
     {
         try {
             DB::beginTransaction();
@@ -46,6 +49,7 @@ class PublicationController extends Controller
             return redirect()->route('redirectHome')->with('success', 'Publicação editada com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
+            report($e);
             return redirect()->back()->with('error', 'Algum erro aconteceu ao editar a publicação!');
         };
     }
