@@ -39,26 +39,33 @@ class UpdatePublicationService
 
     public function updatePublicationAddress(Request $request, Publication $publication)
     {
-        $publication_address = $this->getPublicationAddress($publication);
-        $publication_address->update([
-            'public_place' => $request->public_place,
-            'number' => $request->number,
-            'complement' => $request->complement
-        ]);
-        return $publication_address;
+        return PublicationAddress::updateOrCreate(
+            ['publication_id' => $publication->id],
+            [
+                'public_place' => $request->public_place,
+                'number' => $request->number,
+                'complement' => $request->complement,
+            ]
+        );
     }
 
     public function updatepublicationMedia(Request $request, Publication $publication) {
         
         $publication_media = $this->getPublicationMedia($publication);
-        
-        if($request->hasFile('image')){
+
+        if ($request->hasFile('image')) {
             $path = $request->file('image')->store('img', 'public');
-            $publication_media->update([
-                'path' => $path
-            ]);
-            
+
+            if ($publication_media === null) {
+                $publication_media = PublicationMedia::create([
+                    'publication_id' => $publication->id,
+                    'path' => $path,
+                ]);
+            } else {
+                $publication_media->update(['path' => $path]);
+            }
         }
+
         return $publication_media;
     }
 

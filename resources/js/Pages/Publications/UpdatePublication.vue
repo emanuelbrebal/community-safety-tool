@@ -32,7 +32,6 @@ onMounted(() => {
   form.public_place = props.publication_address.public_place;
   form.number = props.publication_address.number;
   form.complement = props.publication_address.complement;
-  form.image = props.publication_media;
   form.incident_date = props.publication.incident_date;
   form.incident_time = props.publication.incident_time;
 });
