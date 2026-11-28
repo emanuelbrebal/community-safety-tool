@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\Admin;
+use App\Models\User;
 use App\Services\AdminService;
 use App\Services\RegisterService;
 use Illuminate\Http\Request;
@@ -20,11 +20,11 @@ class AdminController extends Controller
         $this->registerService = $register_service;
     }
 
-    public function updateAdmin(Request $request, $id)
+    public function updateAdmin(Request $request, User $user)
     {
         try {
             DB::beginTransaction();
-            $this->adminService->updateAdmin($request, $id);
+            $this->adminService->updateAdmin($request, $user->id);
             DB::commit();
             return redirect()->route('redirectHome')->with('success', 'Administrador atualizado com sucesso!');
         } catch (\Exception $e) {
@@ -33,12 +33,12 @@ class AdminController extends Controller
         }
     }
 
-    public function deactivateAdmin($id)
+    public function deactivateAdmin(User $user)
     {
         
         try {
             DB::beginTransaction();
-            $this->adminService->deactivateAdmin($id);
+            $this->adminService->deactivateAdmin($user->id);
             DB::commit();
             return redirect()->back()->with('success', 'Usuário banido com sucesso!');
         } catch (\Exception $e) {
@@ -47,11 +47,11 @@ class AdminController extends Controller
         }
     }
 
-    public function reactivateAdmin($id)
+    public function reactivateAdmin(User $user)
     {
         try {
             DB::beginTransaction();
-            $this->adminService->reactivateAdmin($id);
+            $this->adminService->reactivateAdmin($user->id);
             DB::commit();
             return redirect()->back()->with('success', 'Usuário desbanido com sucesso!');
         } catch (\Exception $e) {

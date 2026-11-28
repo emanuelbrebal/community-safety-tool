@@ -18,11 +18,11 @@ class UserController extends Controller
         $this->userService = $user_service;
     }
 
-    public function updateUser(Request $request, $id)
+    public function updateUser(Request $request, User $user)
     {
         try {
             DB::beginTransaction();
-            $this->userService->updateUser($request, $id);
+            $this->userService->updateUser($request, $user->id);
             DB::commit();
             return redirect()->route('redirectListUsers')->with('success', 'Usuário atualizado com sucesso!');
         } catch (\Exception $e) {
@@ -30,11 +30,11 @@ class UserController extends Controller
             return redirect()->back()->with('error', 'Erro ao atualizar o usuário!');
         }
     }
-    public function updateUserAddress(Request $request, $id)
+    public function updateUserAddress(Request $request, User $user)
     {
         try {
             DB::beginTransaction();
-            $this->userService->updateUserAddress($request, $id);
+            $this->userService->updateUserAddress($request, $user->id);
             DB::commit();
             return redirect()->route('redirectListUsers')->with('success', 'Endereço de usuário atualizado com sucesso!');
         } catch (\Exception $e) {
@@ -43,11 +43,11 @@ class UserController extends Controller
         }
     }
 
-     public function updateUserHousingProfileAnswers(Request $request, $id)
+     public function updateUserHousingProfileAnswers(Request $request, User $user)
     {
         try {
             DB::beginTransaction();
-            $this->userService->updateFillUserHousingProfileAnswers($request, $id);
+            $this->userService->updateFillUserHousingProfileAnswers($request, $user->id);
             DB::commit();
             return redirect()->route('redirectListUsers')->with('success', 'Perfil de moradia de usuário atualizado com sucesso!');
         } catch (\Exception $e) {
@@ -56,12 +56,12 @@ class UserController extends Controller
         }
     }
 
-    public function banUser($id)
+    public function banUser(User $user)
     {
         
         try {
             DB::beginTransaction();
-            $this->userService->banUser($id);
+            $this->userService->banUser($user->id);
             DB::commit();
             return redirect()->back()->with('success', 'Usuário banido com sucesso!');
         } catch (\Exception $e) {
@@ -70,11 +70,11 @@ class UserController extends Controller
         }
     }
 
-    public function unbanUser($id)
+    public function unbanUser(User $user)
     {
         try {
             DB::beginTransaction();
-            $this->userService->unbanUser($id);
+            $this->userService->unbanUser($user->id);
             DB::commit();
             return redirect()->back()->with('success', 'Usuário desbanido com sucesso!');
         } catch (\Exception $e) {

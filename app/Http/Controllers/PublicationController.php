@@ -37,24 +37,24 @@ class PublicationController extends Controller
         };
     }
 
-    public function updatePublication(Request $request, $id)
+    public function updatePublication(Request $request, Publication $publication)
     {
         try {
             DB::beginTransaction();
-            $this->updatePublicationService->updatePublication($request, $id);
+            $this->updatePublicationService->updatePublication($request, $publication->id);
             DB::commit();
-            return redirect('redirectHome')->with('success', 'Publicação editada com sucesso!');
+            return redirect()->route('redirectHome')->with('success', 'Publicação editada com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Algum erro aconteceu ao editar a publicação!');
         };
     }
 
-    public function deactivatePublication($id)
+    public function deactivatePublication(Publication $publication)
     {
         try {
             DB::beginTransaction();
-            $this->publicationService->deactivatePublication($id);
+            $this->publicationService->deactivatePublication($publication->id);
             DB::commit();
             return back()->with('success', 'Publicação desativada com sucesso!');
         } catch (\Exception $e) {
@@ -64,11 +64,11 @@ class PublicationController extends Controller
     }
 
 
-    public function reactivatePublication($id)
+    public function reactivatePublication(Publication $publication)
     {
         try {
             DB::beginTransaction();
-            $this->publicationService->reactivatePublication($id);
+            $this->publicationService->reactivatePublication($publication->id);
             DB::commit();
             return back()->with('success', 'Publicação ativada com sucesso!');
         } catch (\Exception $e) {
@@ -77,11 +77,11 @@ class PublicationController extends Controller
         };
     }
 
-    public function contactAuthorities($id)
+    public function contactAuthorities(Publication $publication)
     {
         try {
             DB::beginTransaction();
-            $this->publicationService->contactAuthorities($id);
+            $this->publicationService->contactAuthorities($publication->id);
             DB::commit();
             return back()->with('success', 'Publicação resolvida com sucesso! Aguarde as ações das Autoridades!');
         } catch (\Exception $e) {

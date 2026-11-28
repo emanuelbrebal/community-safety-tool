@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\PublicationResource;
 use App\Models\Address;
-use App\Models\Admin;
 use App\Models\Community;
 use App\Models\Gender;
 use App\Models\HousingProfile;
@@ -38,29 +37,43 @@ class RedirectController extends Controller
 
     public function redirectHome()
     {
+        $user = Auth::user();
 
-        $guard = Auth::guard('admin')->check() ? 'admin' : 'users';
-        $user = $this->userService->getUserByGuard($guard);
-        $community_chat = Address::where('user_id', $user->id)->pluck('community_id')->first();
-        $publications = $this->publicationService->getRelevantPublications($community_chat);
-        $community = Community::where('id', $community_chat)->pluck('community')->first();
+        // Usuário banido depois de logar perde a sessão.
+        if (! $user->active) {
+            Auth::logout();
+            request()->session()->invalidate();
+            request()->session()->regenerateToken();
 
-        if ($guard === 'admin') {
-            $publications = $this->publicationService->getRelevantPublications($user->community_id);
+            return redirect()->route('redirectLoginUser')
+                ->with('error', 'Seu usuário foi banido ou excluído. Para mais detalhes, contacte seu administrador');
+        }
 
-            return Inertia::render('AdminHome', [
+        // Comunidade ativa: a primeira a que o usuário pertence (admin tem prioridade).
+        $community = $user->communities()
+            ->orderByRaw("CASE WHEN community_user.role = 'admin' THEN 0 ELSE 1 END")
+            ->orderBy('community_user.id')
+            ->first();
+
+        $publications = $community
+            ? $this->publicationService->getRelevantPublications($community->id)
+            : collect();
+
+        $data = [
+            'community' => $community?->community,
+            'publications' => PublicationResource::collection($publications)->resolve(),
+        ];
+
+        if ($community && $user->isAdminOf($community)) {
+            return Inertia::render('AdminHome', $data + [
                 'admin' => $this->safeViewer($user),
-                'admin_community_id' => $user->community_id,
-                'community' => $community,
-                'publications' => PublicationResource::collection($publications)->resolve()
+                'admin_community_id' => $community->id,
             ]);
         }
 
-        return Inertia::render('Home', [
+        return Inertia::render('Home', $data + [
             'user' => $this->safeViewer($user),
             'user_id' => $user->id,
-            'community' => $community,
-            'publications' => PublicationResource::collection($publications)->resolve()
         ]);
     }
 
@@ -79,14 +92,31 @@ class RedirectController extends Controller
 
     public function redirectListUsers()
     {
-        $loggedAdmin = Auth::guard('admin')->user();
-        $users = User::with(['address.community'])
-            ->whereHas('address.community', function ($query) use ($loggedAdmin) {
-                $query->where('id', $loggedAdmin->community_id);
+        $communityIds = Auth::user()->communities()->wherePivot('role', 'admin')->pluck('communities.id');
+
+        $membros = fn (string $role) => User::with('address.community')
+            ->whereHas('communities', function ($query) use ($communityIds, $role) {
+                $query->whereIn('communities.id', $communityIds)->where('community_user.role', $role);
             })
             ->get();
-        $answers = HousingProfileAnswer::with(['question.section'])->get();
-        $admins = Admin::with(['community'])->get();
+
+        $users = $membros('morador');
+
+        $admins = $membros('admin')->map(function (User $admin) use ($communityIds) {
+            $comunidade = $admin->communities()->whereIn('communities.id', $communityIds)->first();
+
+            return [
+                'id' => $admin->id,
+                'first_name' => $admin->first_name,
+                'profile_picture' => $admin->profile_picture,
+                'active' => $admin->active,
+                'community' => ['community' => $comunidade?->community],
+            ];
+        })->values();
+
+        $answers = HousingProfileAnswer::with(['question.section'])
+            ->whereIn('user_id', $users->pluck('id'))
+            ->get();
 
         return Inertia::render('Admin/ListUsers', [
             'users' => $users,
@@ -106,10 +136,9 @@ class RedirectController extends Controller
         ]);
     }
 
-    public function redirectUpdatePublication($id)
+    public function redirectUpdatePublication(Publication $publication)
     {
-
-        $publication = Publication::with('incident', 'urgency', 'community')->findOrFail($id);
+        $publication->load('incident', 'urgency', 'community');
         $publication_id = $publication->id;
         $publication_address = PublicationAddress::where('publication_id', $publication_id)->first();
         $publication_media = PublicationMedia::where('publication_id', $publication_id)->get();
@@ -132,15 +161,6 @@ class RedirectController extends Controller
             ->withViewData(['rootView' => 'views.app']);
     }
 
-    public function redirectLoginAdmin()
-    {
-        $communities = Community::where('active', true)->get();
-        return Inertia::render('Login/AdminLogin', [
-            'communities' => $communities
-        ])
-            ->withViewData(['rootView' => 'views.app']);
-    }
-
     public function redirectRegister()
     {
         $genders = Gender::all();
@@ -158,18 +178,18 @@ class RedirectController extends Controller
         ]);
     }
 
-    public function redirectUpdateUser($id)
+    public function redirectUpdateUser(User $user)
     {
-        $user = $this->userService->getUser($id);
+        $user = $this->userService->getUser($user->id);
 
         return Inertia::render('User/UpdateUser', [
             'user' => $user,
         ]);
     }
-    public function redirectUpdatePersonalInformation($id)
+    public function redirectUpdatePersonalInformation(User $user)
     {
         // Formulário de edição: os campos ocultos por padrão são necessários aqui.
-        $user = $this->userService->getUser($id)->makeVisible(['cpf', 'email', 'mobile_number', 'born_date']);
+        $user = $this->userService->getUser($user->id)->makeVisible(['cpf', 'email', 'mobile_number', 'born_date']);
         $genders = Gender::all();
 
         return Inertia::render('User/UpdatePersonalInfo', [
@@ -177,10 +197,10 @@ class RedirectController extends Controller
             'genders' => $genders
         ]);
     }
-    public function redirectUpdateUserAddress($id)
+    public function redirectUpdateUserAddress(User $user)
     {
-        $user = $this->userService->getUser($id);
-        $address = Address::where('user_id', $id)->with('community')->first();
+        $user = $this->userService->getUser($user->id);
+        $address = Address::where('user_id', $user->id)->with('community')->first();
         $communities = Community::where('active', true)->get();
         return Inertia::render('User/UpdateUserAddress', [
             'user' => $user,
@@ -188,26 +208,26 @@ class RedirectController extends Controller
             'communities' => $communities
         ]);
     }
-    public function redirectUpdateUserHousingProfile($id)
+    public function redirectUpdateUserHousingProfile(User $user)
     {
         $questions = HousingProfile::with('section')
             ->get()
             ->groupBy(function ($item) {
                 return $item->section->section_title;
             });
-        $answers = HousingProfileAnswer::where('user_id', $id)->pluck('check', 'question_id');
+        $answers = HousingProfileAnswer::where('user_id', $user->id)->pluck('check', 'question_id');
 
         return Inertia::render('User/UpdateHousingProfileAnswers', [
-            'user_id' => (int) $id,
+            'user_id' => $user->id,
             'housing_profile_answers' => $answers,
             'housing_profile_questions' => $questions
         ]);
     }
 
-    public function redirectUpdateAdmin($id)
+    public function redirectUpdateAdmin(User $user)
     {
         // Formulário de edição: os campos ocultos por padrão são necessários aqui.
-        $admin = $this->adminService->getAdmin($id)->makeVisible(['cpf', 'email', 'mobile_number']);
+        $admin = $this->adminService->getAdmin($user->id)->makeVisible(['cpf', 'email', 'mobile_number']);
 
         return Inertia::render('Admin/UpdateAdmin', [
             'admin_id' => $admin->id,

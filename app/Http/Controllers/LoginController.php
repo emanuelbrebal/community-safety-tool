@@ -18,18 +18,9 @@ class LoginController extends Controller
     public function userLogin(Request $request)
     {
         try{
-            return $this->loginService->authenticate($request, 'users');
+            return $this->loginService->authenticate($request);
         } catch (\Exception $e){
             return back()->with('error', 'Usuário não existe! Cadastre-se agora!');
-        }
-    }
-
-    public function adminLogin(Request $request)
-    {
-        try{
-            return $this->loginService->authenticate($request, 'admin');
-        } catch (\Exception $e){
-            return back()->with('error', 'Administrador não existe! Cadastre-se agora!');
         }
     }
 

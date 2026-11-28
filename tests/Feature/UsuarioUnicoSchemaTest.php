@@ -163,23 +163,24 @@ class UsuarioUnicoSchemaTest extends TestCase
         $this->assertFalse(Schema::hasTable('admin'));
     }
 
-    public function test_login_de_admin_funciona_com_o_usuario_unico(): void
+    public function test_login_unico_serve_para_morador_e_admin_mas_nao_para_banido(): void
     {
         $a = Community::create(['community' => 'A', 'active' => true]);
-        $b = Community::create(['community' => 'B', 'active' => true]);
-        $user = $this->novoUsuario('9');
-        $user->communities()->attach($a->id, ['role' => 'admin']);
+        $admin = $this->novoUsuario('9');
+        $admin->communities()->attach($a->id, ['role' => 'admin']);
 
-        $this->post('/admin/login-post', [
-            'guard' => 'admin', 'community_id' => $a->id, 'cpf' => 'cpf-9', 'password' => 'senha-forte-123',
-        ])->assertRedirect(route('redirectHome'));
-        $this->assertAuthenticatedAs(\App\Models\Admin::find($user->id), 'admin');
+        $this->post('/login-post', ['cpf' => 'cpf-9', 'password' => 'senha-forte-123'])
+            ->assertRedirect(route('redirectHome'));
+        $this->assertAuthenticatedAs($admin);
 
-        \Illuminate\Support\Facades\Auth::guard('admin')->logout();
+        $this->post('/logout')->assertRedirect(route('redirectLoginUser'));
+        $this->assertGuest();
 
-        $this->post('/admin/login-post', [
-            'guard' => 'admin', 'community_id' => $b->id, 'cpf' => 'cpf-9', 'password' => 'senha-forte-123',
-        ]);
-        $this->assertGuest('admin');
+        $this->post('/login-post', ['cpf' => 'cpf-9', 'password' => 'errada']);
+        $this->assertGuest();
+
+        $admin->update(['active' => false]);
+        $this->post('/login-post', ['cpf' => 'cpf-9', 'password' => 'senha-forte-123']);
+        $this->assertGuest();
     }
 }

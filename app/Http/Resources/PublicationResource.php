@@ -16,16 +16,10 @@ class PublicationResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $admin = Auth::guard('admin')->user();
-        $user = Auth::guard('users')->user();
+        $viewer = Auth::user();
 
-        $viewerIsCommunityAdmin = $admin !== null
-            && (int) $admin->community_id === (int) $this->community_id;
-
-        // Com um admin logado, o id do usuário comum não é comparável (guards separados).
-        $isMine = $admin === null
-            && $user !== null
-            && (string) $user->id === (string) $this->user_id;
+        $viewerIsCommunityAdmin = $viewer !== null && $viewer->isAdminOf((int) $this->community_id);
+        $isMine = $viewer !== null && (int) $viewer->id === (int) $this->user_id;
 
         $showAuthor = ! $this->anonymous || $viewerIsCommunityAdmin;
 

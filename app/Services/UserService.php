@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Address;
-use App\Models\Admin;
 use App\Models\Community;
 use App\Models\Gender;
 use App\Models\HousingProfile;
@@ -106,25 +105,23 @@ class UserService
 
     public function getUserID()
     {
-        $user_id = null;
-        if (Auth::guard('users')->check()) {
-            return $user_id = Auth::guard('users')->user()->id;
-        }
-
-        if (Auth::guard('admin')->check()) {
-            return $user_id = Auth::guard('admin')->user()->id;
-        }
-        return $user_id;
+        return Auth::id();
     }
 
-    public function getuserByGuard($guard)
+    public function getuserByGuard($guard = null)
     {
         return Auth::guard($guard)->user();
     }
-    
+
+    /**
+     * Comunidade em que o usuário publica: a primeira a que pertence
+     * (o cadastro por convite, F1-07, vincula o usuário a uma comunidade).
+     */
     public function getUserCommunityID($id)
     {
-        $user = $this->getUser($id);
-        return $user->address->community_id;
+        return $this->getUser($id)
+            ->communities()
+            ->orderBy('community_user.id')
+            ->value('communities.id');
     }
 }
