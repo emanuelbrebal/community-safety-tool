@@ -156,6 +156,10 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
 
 .footer { text-align: center; color: var(--support); padding: 2rem 1.25rem 3rem; border-top: 1px solid var(--border); }
 
+.shot { margin: 0; display: grid; gap: 0.75rem; }
+.shot img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--border); display: block; }
+.shot figcaption { color: var(--support); font-size: 0.95rem; }
+
 /* Animações leves ao rolar */
 .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
 .js .reveal.visible { opacity: 1; transform: none; }

@@ -5,6 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ComunidadeAlerta — o aviso do condomínio que não some no grupo</title>
     <meta name="description" content="Quadro de avisos para o seu prédio ou bairro. Quem vê um problema publica, a comunidade acompanha e o síndico mostra o andamento.">
+    <link rel="canonical" href="{{ url('/') }}">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
+    <meta name="theme-color" content="#111315">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="ComunidadeAlerta">
+    <meta property="og:title" content="ComunidadeAlerta — o aviso do condomínio que não some no grupo">
+    <meta property="og:description" content="Quadro de avisos para o seu prédio ou bairro, com anonimato de verdade e acompanhamento até a resolução.">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:image" content="{{ asset('og.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="ComunidadeAlerta: o aviso do condomínio que não some no grupo, ao lado do feed de avisos do aplicativo">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ComunidadeAlerta — o aviso do condomínio que não some no grupo">
+    <meta name="twitter:description" content="Quadro de avisos para o seu prédio ou bairro, com anonimato de verdade e acompanhamento até a resolução.">
+    <meta name="twitter:image" content="{{ asset('og.png') }}">
+    <meta name="twitter:image:alt" content="ComunidadeAlerta: o aviso do condomínio que não some no grupo, ao lado do feed de avisos do aplicativo">
     @vite(['resources/css/landing.css', 'resources/js/landing.js'])
 </head>
 <body>
@@ -107,6 +128,15 @@
             <li class="card"><h3>Pede o mínimo</h3><p>Nome, e-mail e senha.</p></li>
             <li class="card"><h3>Fotos no aviso</h3><p>Mostre o problema em vez de descrevê-lo.</p></li>
         </ul>
+    </section>
+
+    <section class="section reveal" id="veja-por-dentro" aria-labelledby="titulo-veja">
+        <h2 id="titulo-veja">Veja por dentro</h2>
+        <figure class="shot">
+            <img src="{{ asset('img/feed-demo.webp') }}" width="1280" height="800" loading="lazy" decoding="async"
+                 alt="Feed de avisos da comunidade Residencial Exemplo, com publicações ordenadas por urgência, uma delas anônima e outra assinada por uma vizinha.">
+            <figcaption>O feed do morador na conta de demonstração, com dados fictícios.</figcaption>
+        </figure>
     </section>
 
     <section class="section reveal" id="por-dentro" aria-labelledby="titulo-dentro">

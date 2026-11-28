@@ -67,8 +67,8 @@ class DemoSeeder extends Seeder
             PublicationAddress::create([
                 'publication_id' => $publicacao->id,
                 'public_place' => $p['local'],
-                'number' => $p['numero'] ?? null,
-                'complement' => $p['ref'] ?? null,
+                'number' => $p['numero'] ?? 'S/N',
+                'complement' => $p['ref'] ?? 'Área comum',
             ]);
         }
     }
