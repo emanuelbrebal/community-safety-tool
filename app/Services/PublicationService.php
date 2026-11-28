@@ -68,7 +68,7 @@ class PublicationService
         $publication_media = null;
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('img', 'public');
+            $path = $request->file('image')->store('img', 'media');
             $publication_media = PublicationMedia::create([
                 'publication_id' => $publication->id,
                 'path' => $path

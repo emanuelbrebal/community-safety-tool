@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Regras de anonimato:
@@ -53,6 +54,7 @@ class PublicationResource extends JsonResource
             'media' => $this->whenLoaded('media', fn () => $this->media->map(fn ($m) => [
                 'id' => $m->id,
                 'path' => $m->path,
+                'url' => Storage::disk('media')->url(ltrim($m->path, '/')),
             ])->values()),
             'address' => $this->whenLoaded('address', fn () => $this->address ? [
                 'public_place' => $this->address->public_place,
