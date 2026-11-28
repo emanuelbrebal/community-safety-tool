@@ -13,13 +13,11 @@ Route::controller(RedirectController::class)->group(function () {
         Route::get('/login', 'redirectLoginUser')->name('redirectLoginUser');
         Route::get('admin/login', 'redirectLoginAdmin')->name('redirectLoginAdmin');
         Route::get('/user/register', 'redirectRegister')->name('redirectRegister');
-        Route::get('/admin/register', 'redirectAdminRegister')->name('redirectAdminRegister');
     });
 });
 
 Route::controller(RegisterController::class)->group(function () {
     Route::post('/register-user', 'createRegister')->name('createRegister');
-    Route::post('/admin/register-post', 'createAdminRegister')->name('createAdminRegister');
 });
 
 Route::controller(LoginController::class)->group(function () {

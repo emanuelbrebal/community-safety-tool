@@ -21,9 +21,6 @@ const submit = () => {
   form.post(route("adminLogin"));
 };
 
-const register = () => {
-  router.visit(route("redirectAdminRegister"));
-};
 const redirectLoginUser = () => {
   router.visit(route("redirectLoginUser"));
 };
@@ -83,9 +80,6 @@ function formatCPF(e) {
               name="password"
               v-model="form.password"
             />
-          </div>
-          <div class="row">
-            <p>Ainda não possui uma conta? <a class="register-link" @click="register" >Registre-se agora!</a></p>
           </div>
           <div class="row">
             <p>É usuário de alguma comunidade? <a class="register-link" @click="redirectLoginUser" >Faça login agora!</a></p>
