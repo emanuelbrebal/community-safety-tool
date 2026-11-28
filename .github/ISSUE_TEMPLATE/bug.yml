@@ -1,0 +1,35 @@
+name: Bug
+description: Algo não funciona como deveria
+labels: ["bug"]
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: O que acontece e o que deveria acontecer?
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Entre como ...
+        2. Abra ...
+        3. Clique em ...
+    validations:
+      required: true
+  - type: textarea
+    id: fazer
+    attributes:
+      label: O que fazer
+      description: Passos objetivos para corrigir, se já souber.
+  - type: textarea
+    id: pronto
+    attributes:
+      label: Critérios de pronto
+      description: Como saber que está corrigido? Prefira itens testáveis.
+      placeholder: |
+        - [ ] Teste cobrindo o caso
+    validations:
+      required: true
