@@ -16,9 +16,6 @@ const submit = () => {
 const register = () => {
   router.visit(route("redirectRegister"));
 };
-const loginAdmin = () => {
-  router.visit(route("redirectLoginAdmin"));
-};
 
 function formatCPF(e) {
   let value = e.target.value.replace(/\D/g, '');
@@ -68,9 +65,6 @@ function formatCPF(e) {
           </div>
           <div class="row">
             <p>Ainda não possui uma conta? <a class="register-link" @click="register" >Registre-se agora!</a></p>
-          </div>
-          <div class="row">
-            <p>É administrador de alguma comunidade? <a class="register-link" @click="loginAdmin" >Faça login aqui!</a></p>
           </div>
           <div class="button-container">
             <button type="submit" class="btn btn-login">Login</button>

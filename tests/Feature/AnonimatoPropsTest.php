@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Address;
-use App\Models\Admin;
 use App\Models\Community;
 use App\Models\Gender;
 use App\Models\Incident;
@@ -101,7 +100,7 @@ class AnonimatoPropsTest extends TestCase
         return $publicacao;
     }
 
-    private function criarAdmin(Community $comunidade): Admin
+    private function criarAdmin(Community $comunidade): User
     {
         $user = User::create([
             'cpf' => '55566677788',
@@ -114,7 +113,7 @@ class AnonimatoPropsTest extends TestCase
         ]);
         $user->communities()->attach($comunidade->id, ['role' => 'admin']);
 
-        return Admin::findOrFail($user->id);
+        return $user;
     }
 
     private function publicacaoNaHome(array $publicacoes, int $id): array
@@ -124,7 +123,7 @@ class AnonimatoPropsTest extends TestCase
 
     public function test_morador_nao_recebe_dados_do_autor_de_publicacao_anonima(): void
     {
-        $response = $this->actingAs($this->vizinho, 'users')->get('/');
+        $response = $this->actingAs($this->vizinho)->get('/');
 
         $response->assertOk();
 
@@ -149,7 +148,7 @@ class AnonimatoPropsTest extends TestCase
 
     public function test_publicacao_aberta_mostra_so_dados_minimos_do_autor(): void
     {
-        $this->actingAs($this->vizinho, 'users')->get('/')
+        $this->actingAs($this->vizinho)->get('/')
             ->assertInertia(function (Assert $page) {
                 $publicacao = $this->publicacaoNaHome($page->toArray()['props']['publications'], $this->aberta->id);
 
@@ -163,7 +162,7 @@ class AnonimatoPropsTest extends TestCase
 
     public function test_o_proprio_autor_recebe_is_mine(): void
     {
-        $this->actingAs($this->autora, 'users')->get('/')
+        $this->actingAs($this->autora)->get('/')
             ->assertInertia(function (Assert $page) {
                 $publicacao = $this->publicacaoNaHome($page->toArray()['props']['publications'], $this->anonima->id);
 
@@ -177,7 +176,7 @@ class AnonimatoPropsTest extends TestCase
     {
         $admin = $this->criarAdmin($this->comunidade);
 
-        $response = $this->actingAs($admin, 'admin')->get('/');
+        $response = $this->actingAs($admin)->get('/');
 
         $response->assertOk()->assertInertia(function (Assert $page) {
             $publicacao = $this->publicacaoNaHome($page->toArray()['props']['publications'], $this->anonima->id);
@@ -197,7 +196,7 @@ class AnonimatoPropsTest extends TestCase
     {
         $admin = $this->criarAdmin($this->outraComunidade);
 
-        $this->actingAs($admin, 'admin')->get('/')
+        $this->actingAs($admin)->get('/')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->has('publications', 0));
     }
@@ -206,8 +205,8 @@ class AnonimatoPropsTest extends TestCase
     {
         $admin = $this->criarAdmin($this->comunidade);
 
-        foreach ([[$this->vizinho, 'users'], [$this->autora, 'users'], [$admin, 'admin']] as [$ator, $guard]) {
-            $response = $this->actingAs($ator, $guard)->get('/');
+        foreach ([$this->vizinho, $this->autora, $admin] as $ator) {
+            $response = $this->actingAs($ator)->get('/');
 
             $response->assertInertia(function (Assert $page) {
                 $this->assertNoSensitiveKeys($page->toArray()['props']);

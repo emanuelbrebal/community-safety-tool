@@ -1,12 +1,5 @@
 <?php
 
-use App\Http\Middleware\Admin;
-use App\Http\Middleware\LoggedAdmin;
-use App\Http\Middleware\LoggedUser;
-use App\Http\Middleware\LoggedUserLoginAttempt;
-use App\Http\Middleware\OwnerOrAdmin;
-use App\Http\Middleware\OwnerOrAdminPublicationOwner;
-use App\Http\Middleware\User;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,16 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias([
-            'admin' => Admin::class,
-            'user' => User::class,
-            'loggedUser' => LoggedUser::class,
-            'loggedAdmin' => LoggedAdmin::class,
-            'loggedUserAttempt' => LoggedUserLoginAttempt::class,
-            'OwnerOrAdminPublication' => OwnerOrAdminPublicationOwner::class,
-            'OwnerOrAdminPublicationOwner' => OwnerOrAdminPublicationOwner::class,
-            'OwnerOrAdmin' => OwnerOrAdmin::class,
-        ]);
+        // Visitante vai para o login; quem já está logado não volta às telas de login/cadastro.
+        $middleware->redirectGuestsTo(fn () => route('redirectLoginUser'));
+        $middleware->redirectUsersTo(fn () => route('redirectHome'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Admin;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -62,6 +62,6 @@ class AdminService
 
     public function getAdmin($id)
     {
-        return Admin::with('community')->findOrFail($id);
+        return User::findOrFail($id);
     }
 }
