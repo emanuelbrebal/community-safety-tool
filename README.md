@@ -85,6 +85,11 @@ Capturas feitas localmente com `APP_DEMO=true`, dados fictícios da comunidade "
 
 Limitações conhecidas visíveis nas capturas: o logo da tela de login é um placeholder (o arquivo original não está versionado), as telas de login e cadastro ainda não são responsivas no celular e a lista de membros mostra fotos de perfil quebradas para os usuários da demo.
 
+## Diagramas
+
+- [Diagrama do banco de dados](docs/diagramas/banco-de-dados.md)
+- [Diagramas de atividades: entrada no sistema e publicação com moderação](docs/diagramas/fluxo-de-atividades.md)
+
 ## Contribuindo
 
 Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (disponível após o merge da issue F0-02) para o padrão de commits e branches.
