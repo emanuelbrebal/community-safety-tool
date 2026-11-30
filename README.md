@@ -6,10 +6,15 @@ Quadro de avisos digital para condomínios e comunidades. Moradores registram oc
 
 > **Status: em reformulação.** O projeto nasceu como trabalho acadêmico e está sendo refeito como projeto de portfólio. O plano está nas [Milestones](https://github.com/emanuelbrebal/community-safety-tool/milestones) do repositório. Este README descreve só o que existe no código hoje.
 
+![Landing do ComunidadeAlerta](docs/screenshots/01-landing-desktop.png)
+
 ## O que já funciona
 
 - Cadastro por código de convite da comunidade (nome, e-mail, senha e aceite dos termos) e login por e-mail e senha.
 - Painel de administrador por comunidade (administrador é um usuário com papel `admin` na comunidade), no mesmo login.
+- Landing pública em `/` (Blade, fora do Inertia); o quadro de avisos fica em `/feed`.
+- Anonimato garantido no servidor: o autor de uma publicação anônima não chega nas props do navegador do morador (só ao admin da comunidade).
+- Permissões por comunidade com Policies (`PublicationPolicy`, `UserPolicy`).
 - Publicação de ocorrência com título, mensagem, tipo de incidente, urgência, data e hora, endereço, imagem e opção de publicar de forma anônima.
 - Edição, desativação e reativação de publicações.
 - Marcação de publicação como resolvida ("contatar autoridades").
@@ -27,7 +32,9 @@ Comentários, curtidas, histórico de status, notificações e qualquer mapa de 
 - Tailwind CSS ^4.1 e Bootstrap ^5.3
 - Vite ^6.3
 - Ziggy ^2.5 (rotas nomeadas no front)
-- Banco: o padrão em `config/database.php` é SQLite; as migrations foram escritas com PostgreSQL em mente
+- PostgreSQL (as migrations e os testes assumem Postgres; o padrão em `config/database.php` ainda é SQLite)
+- Mídias em disco `media`: local em desenvolvimento, S3-compatível (R2) via `MEDIA_DISK=s3` (exige `league/flysystem-aws-s3-v3`, ainda não instalado)
+- Testes: PHPUnit; CI no GitHub Actions
 
 ## Como rodar
 
@@ -50,9 +57,33 @@ Observações:
 - `npm run build` em clone limpo depende de `php artisan storage:link` e de imagens que hoje não estão versionadas (ex.: `storage/app/public/img/Logo Comunidade Alerta Login.png`); sem elas o build falha.
 - Os seeders criam contas de desenvolvimento com senha fraca (`admin1@email.com` e `user1@email.com`, senha `123`) e códigos de convite fixos (ex.: `VALE2026`); não use em produção.
 
+## Testes
+
+```bash
+php artisan test
+```
+
+Os testes usam PostgreSQL, configurado em `.env.testing` (`comunidade_alerta_test` em `127.0.0.1:5432`, usuário `postgres`); sobrescreva com variáveis de ambiente (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) se o seu banco for outro. O CI roda o build do front e a suíte completa com um serviço Postgres.
+
 ## Modo demonstração
 
 Com `APP_DEMO=true` no `.env`, `php artisan db:seed` também cria a comunidade fictícia "Residencial Exemplo" (código de convite `DEMO2026`) com contas de morador e síndico e 12 publicações. As rotas `POST /demo/morador` e `POST /demo/sindico` entram nessas contas sem senha; com `APP_DEMO=false` elas retornam 404. `php artisan demo:reset` recria os dados e roda uma vez por dia no scheduler quando o modo demo está ligado. As contas demo não trocam senha nem e-mail.
+
+## Telas
+
+Capturas feitas localmente com `APP_DEMO=true`, dados fictícios da comunidade "Residencial Exemplo" (arquivos em [`docs/screenshots/`](docs/screenshots/)).
+
+| Tela | Desktop (1366 px) | Mobile (390 px) |
+| --- | --- | --- |
+| Landing | [desktop](docs/screenshots/01-landing-desktop.png) | [mobile](docs/screenshots/01-landing-mobile.png) |
+| Login | [desktop](docs/screenshots/02-login-desktop.png) | [mobile](docs/screenshots/02-login-mobile.png) |
+| Cadastro por convite | [desktop](docs/screenshots/03-cadastro-convite-desktop.png) | [mobile](docs/screenshots/03-cadastro-convite-mobile.png) |
+| Quadro de avisos (morador) | [desktop](docs/screenshots/04-quadro-morador-desktop.png) | [mobile](docs/screenshots/04-quadro-morador-mobile.png) |
+| Nova publicação | [desktop](docs/screenshots/05-nova-publicacao-desktop.png) | [mobile](docs/screenshots/05-nova-publicacao-mobile.png) |
+| Quadro de avisos (síndico) | [desktop](docs/screenshots/06-quadro-sindico-desktop.png) | [mobile](docs/screenshots/06-quadro-sindico-mobile.png) |
+| Membros (admin) | [desktop](docs/screenshots/07-admin-membros-desktop.png) | [mobile](docs/screenshots/07-admin-membros-mobile.png) |
+
+Limitações conhecidas visíveis nas capturas: o logo da tela de login é um placeholder (o arquivo original não está versionado), as telas de login e cadastro ainda não são responsivas no celular e a lista de membros mostra fotos de perfil quebradas para os usuários da demo.
 
 ## Contribuindo
 
