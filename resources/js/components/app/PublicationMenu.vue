@@ -1,0 +1,105 @@
+<script setup>
+import { ref } from 'vue';
+import { router } from '@inertiajs/vue3';
+import {
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogOverlay,
+    DialogPortal,
+    DialogRoot,
+    DialogTitle,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuPortal,
+    DropdownMenuRoot,
+    DropdownMenuTrigger,
+} from 'reka-ui';
+import { Ellipsis, Pencil, EyeOff, RotateCcw, Siren } from 'lucide-vue-next';
+import Button from '@/components/ui/Button.vue';
+
+const props = defineProps({
+    publication: { type: Object, required: true },
+    moderator: { type: Boolean, default: false },
+});
+
+const authoritiesOpen = ref(false);
+const busy = ref(false);
+
+const post = (name) => {
+    busy.value = true;
+    router.post(route(name, props.publication.id), {}, { preserveScroll: true, onFinish: () => (busy.value = false) });
+};
+const edit = () => router.visit(route('redirectUpdatePublication', props.publication.id));
+const contact = () => {
+    post('contactAuthorities');
+    authoritiesOpen.value = false;
+};
+
+const numbers = [
+    ['Polícia Militar', '190'],
+    ['Bombeiros', '193'],
+    ['SAMU', '192'],
+    ['Disque Denúncia', '181'],
+    ['Central da Mulher', '180'],
+    ['Defesa Civil', '199'],
+];
+
+const item =
+    'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-ink outline-none select-none data-[highlighted]:bg-brand data-[highlighted]:text-brand-ink';
+</script>
+
+<template>
+    <DropdownMenuRoot>
+        <DropdownMenuTrigger
+            :aria-label="`Opções do aviso: ${publication.title}`"
+            class="grid size-11 shrink-0 place-items-center rounded-full border-2 border-field bg-surface text-ink hover:border-ink"
+        >
+            <Ellipsis class="size-5" aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuPortal>
+            <DropdownMenuContent align="end" :side-offset="6" class="z-50 min-w-56 rounded-2xl border-2 border-line bg-surface p-1.5 shadow-lg">
+                <DropdownMenuItem :class="item" @select="edit">
+                    <Pencil class="size-4" aria-hidden="true" /> Editar aviso
+                </DropdownMenuItem>
+                <DropdownMenuItem v-if="moderator && !publication.solved" :class="item" @select="authoritiesOpen = true">
+                    <Siren class="size-4" aria-hidden="true" /> Acionar autoridades
+                </DropdownMenuItem>
+                <DropdownMenuItem v-if="publication.active" :class="item" @select="post('deactivatePublication')">
+                    <EyeOff class="size-4" aria-hidden="true" /> Desativar aviso
+                </DropdownMenuItem>
+                <DropdownMenuItem v-else :class="item" @select="post('reactivatePublication')">
+                    <RotateCcw class="size-4" aria-hidden="true" /> Reativar aviso
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenuPortal>
+    </DropdownMenuRoot>
+
+    <DialogRoot v-if="moderator" v-model:open="authoritiesOpen">
+        <DialogPortal>
+            <DialogOverlay class="fixed inset-0 z-50 bg-ink/50" />
+            <DialogContent
+                class="fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card border-2 border-line bg-surface p-6"
+            >
+                <DialogTitle class="display text-3xl">Acionar autoridades</DialogTitle>
+                <DialogDescription class="text-muted">
+                    O aviso “{{ publication.title }}” será marcado como resolvido e encaminhado. Em emergência, ligue:
+                </DialogDescription>
+                <ul class="grid grid-cols-2 gap-2">
+                    <li v-for="[name, phone] in numbers" :key="phone" class="flex items-baseline justify-between gap-2 rounded-xl border-2 border-line px-3 py-2">
+                        <span class="text-sm">{{ name }}</span>
+                        <a :href="`tel:${phone}`" class="display text-xl text-brand">{{ phone }}</a>
+                    </li>
+                </ul>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <DialogClose as-child>
+                        <Button variant="outline">Cancelar</Button>
+                    </DialogClose>
+                    <Button variant="danger" :disabled="busy" @click="contact">
+                        <Siren aria-hidden="true" /> Marcar como encaminhado
+                    </Button>
+                </div>
+            </DialogContent>
+        </DialogPortal>
+    </DialogRoot>
+</template>

@@ -1,4 +1,7 @@
 <script setup>
+// Tela ainda no visual antigo: carrega o Bootstrap na camada "legacy".
+import "@css/legacy.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import MainLayout from "@/Layouts/MainLayout.vue";
 import { router } from "@inertiajs/vue3";
 
