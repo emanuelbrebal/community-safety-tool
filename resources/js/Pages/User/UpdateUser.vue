@@ -1,8 +1,6 @@
 <script setup>
 import MainLayout from "@/Layouts/MainLayout.vue";
 import { router } from "@inertiajs/vue3";
-import "@css/updateUser.css";
-import "@css/usersDashboard.css";
 
 defineOptions({ layout: MainLayout });
 

@@ -2,8 +2,6 @@
 <script setup>
 import AdminLayout from "@l/AdminLayout.vue";
 import { useForm, router } from "@inertiajs/vue3";
-import "@css/usersDashboard.css";
-import "@css/publication.css";
 import UpdateUser from "../User/UpdateUser.vue";
 
 defineOptions({ layout: AdminLayout });

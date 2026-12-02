@@ -1,12 +1,9 @@
 <script setup>
+import "@css/legacy.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import { computed, ref } from "vue";
 import { usePage, useForm, router } from "@inertiajs/vue3";
 import { onMounted } from "vue";
-import "../../css/mainLayout.css";
-import "../../css/publication.css";
-import "../../css/updateUser.css";
-import "../../css/colors.css";
-import "@css/flashMessages.css";
 
 const page = usePage();
 

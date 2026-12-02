@@ -1,7 +1,6 @@
 <script setup>
 import LoginLayout from "@/Layouts/LoginLayout.vue";
 import { router, useForm } from "@inertiajs/vue3";
-import "../../../css/colors.css";
 
 defineOptions({ layout: LoginLayout });
 

@@ -1,10 +1,8 @@
 <script setup>
+import "@css/legacy.css";
 import { computed } from "vue";
 import { usePage, useForm } from "@inertiajs/vue3";
 import { onMounted } from 'vue';
-import '@css/flashMessages.css';
-import '@css/login.css';
-import "../../css/colors.css";
 
 const page = usePage();
 

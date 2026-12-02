@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#313EB7">
     @routes
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @inertiaHead
-    @vite(['resources/css/appBlade.css'])
 </head>
-<body class="font-sans antialiased full-size">
+<body class="font-sans antialiased">
     @inertia
 </body>
 </html>
