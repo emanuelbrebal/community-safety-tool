@@ -1,4 +1,5 @@
 <script setup>
+import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { Plus, Inbox } from 'lucide-vue-next';
 import MainLayout from '@/Layouts/MainLayout.vue';
@@ -28,6 +29,7 @@ const visible = computed(() =>
 </script>
 
 <template>
+    <Head title="Quadro de avisos" />
     <header class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex flex-col gap-1.5">
             <p class="eyebrow">{{ community ?? 'Sua comunidade' }} · {{ publications.length }} {{ publications.length === 1 ? 'aviso' : 'avisos' }}</p>

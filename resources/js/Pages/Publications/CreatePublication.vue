@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { SwitchRoot, SwitchThumb } from 'reka-ui';
 import { ArrowLeft, ArrowRight, CircleAlert, ImagePlus, Send, X } from 'lucide-vue-next';
 import MainLayout from '@/Layouts/MainLayout.vue';
@@ -158,6 +158,7 @@ const draft = computed(() => ({
 </script>
 
 <template>
+    <Head title="Nova publicação" />
     <header class="flex flex-col gap-1.5">
         <p class="eyebrow">Nova publicação · passo {{ step + 1 }} de {{ steps.length }}</p>
         <h1 ref="heading" tabindex="-1" class="display text-[clamp(2.4rem,6vw,3.6rem)] focus:outline-none">{{ steps[step].title }}</h1>

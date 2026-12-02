@@ -1,5 +1,5 @@
 <script setup>
-import { Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { UserRound } from 'lucide-vue-next';
 import LoginLayout from '@/Layouts/LoginLayout.vue';
 import PersonalRegister from '@/Pages/Registers/PersonalRegister.vue';
@@ -21,6 +21,7 @@ const submit = () => form.post(route('createRegister'), { onFinish: () => form.r
 </script>
 
 <template>
+    <Head title="Cadastro por convite" />
     <header class="flex flex-col gap-2">
         <p class="eyebrow">Cadastro por convite</p>
         <h1 class="display text-5xl">Entrar na sua comunidade</h1>

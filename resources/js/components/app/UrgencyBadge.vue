@@ -23,6 +23,10 @@ const level = computed(() => urgencyLevel(props.urgency));
         "
     >
         <component :is="level.icon" class="size-4" stroke-width="2.5" aria-hidden="true" />
-        <span><span v-if="!compact" class="sr-only sm:not-sr-only">Urgência </span>{{ compact ? level.label : level.label.toLowerCase() }}</span>
+        <span v-if="compact">{{ level.label }}</span>
+        <template v-else>
+            <span class="sm:hidden"><span class="sr-only">Urgência </span>{{ level.label }}</span>
+            <span class="hidden sm:inline">Urgência {{ level.label.toLowerCase() }}</span>
+        </template>
     </span>
 </template>

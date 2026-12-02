@@ -36,15 +36,15 @@ const when = computed(() => incidentWhen(p.value.incident_date, p.value.incident
             )
         "
     >
-        <div class="flex items-center justify-between gap-3">
-            <div class="flex min-w-0 items-center gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex min-w-[11rem] flex-1 items-center gap-2.5">
                 <Avatar :person="avatarPerson" />
                 <div class="flex min-w-0 flex-col leading-tight">
                     <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span class="truncate font-semibold">{{ authorName }}</span>
                         <span
                             v-if="moderator && p.anonymous"
-                            class="rounded-full border border-brand px-2 py-px text-xs font-semibold text-brand"
+                            class="rounded-full border border-brand px-2 py-px text-xs font-semibold whitespace-nowrap text-brand"
                         >Anônimo para moradores</span>
                     </span>
                     <time class="text-sm text-muted" :datetime="p.created_at">{{ timeAgo(p.created_at) }}</time>

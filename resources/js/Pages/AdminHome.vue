@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { ArrowRight, Check, Inbox, Plus, TriangleAlert } from 'lucide-vue-next';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Button from '@/components/ui/Button.vue';
@@ -42,6 +42,7 @@ const pressed = (key) => (filter.value === key ? 'outline-3 outline-offset-2 out
 </script>
 
 <template>
+    <Head title="Painel do síndico" />
     <header class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex flex-col gap-1.5">
             <p class="eyebrow">{{ community ?? 'Sua comunidade' }} · moderação</p>
@@ -81,7 +82,7 @@ const pressed = (key) => (filter.value === key ? 'outline-3 outline-offset-2 out
             :class="[tile, 'flex-col justify-between gap-4 border-brand bg-brand! text-brand-ink no-underline hover:bg-brand-hover!']"
         >
             <span class="font-bold">Membros</span>
-            <span class="display inline-flex items-center gap-2 text-3xl">Ver, editar e banir <ArrowRight class="size-7" aria-hidden="true" /></span>
+            <span class="display inline-flex items-center gap-2 text-2xl sm:text-3xl">Ver, editar e banir <ArrowRight class="size-7" aria-hidden="true" /></span>
         </Link>
 
         <button

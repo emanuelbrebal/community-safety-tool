@@ -1,5 +1,5 @@
 <script setup>
-import { Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { LogIn } from 'lucide-vue-next';
 import LoginLayout from '@/Layouts/LoginLayout.vue';
 import Button from '@/components/ui/Button.vue';
@@ -17,6 +17,7 @@ const submit = () => form.post(route('userLogin'), { onFinish: () => form.reset(
 </script>
 
 <template>
+    <Head title="Entrar" />
     <header class="flex flex-col gap-2">
         <p class="eyebrow">Área do morador e do síndico</p>
         <h1 class="display text-5xl">Entrar</h1>
