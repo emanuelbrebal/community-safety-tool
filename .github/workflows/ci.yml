@@ -49,6 +49,10 @@ jobs:
       - name: Binários nativos para Linux
         run: npm install --no-save --no-audit --no-fund @rollup/rollup-linux-x64-gnu@4.40.0 lightningcss-linux-x64-gnu@1.29.2 @tailwindcss/oxide-linux-x64-gnu@4.1.4
 
+      # As telas antigas importam o placeholder de storage/ via Vite.
+      - name: Link do storage para o build
+        run: php artisan storage:link
+
       - name: Build do front
         run: npm run build
 
