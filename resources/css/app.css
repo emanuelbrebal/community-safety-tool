@@ -8,62 +8,7 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/instrument-sans/index.css';
 
-@theme {
-    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
-
-    /* Superfícies e texto */
-    --color-canvas: #eef0f6;      /* fundo do app */
-    --color-dots: #c9cdd8;        /* padrão de pontos do fundo */
-    --color-surface: #ffffff;     /* cards, formulários, navegação */
-    --color-ink: #000000;         /* texto principal: 18,4:1 no fundo */
-    --color-muted: #4a4a4a;       /* texto secundário: 7,8:1 no fundo */
-    --color-line: #d9d9d9;        /* cinza original: bordas de card e divisores */
-    --color-field: #767676;       /* borda de input e botão de contorno: 4,5:1 */
-    --color-track: #c4c8d2;       /* trilho de progresso */
-
-    /* Marca */
-    --color-brand: #313eb7;       /* ação principal, links, foco: 7,4:1 */
-    --color-brand-ink: #ffffff;   /* texto sobre o azul: 8,4:1 */
-    --color-brand-hover: #262f8f;
-    --color-alert: #b73133;       /* erros e ações destrutivas: 5,3:1 */
-    --color-alert-hover: #93272a;
-
-    /* Urgência: preenchimento + borda escura do mesmo tom (texto sempre preto) */
-    --color-urg-low: #15c81e;
-    --color-urg-low-edge: #0e8a14;
-    --color-urg-mid: #f3dd35;
-    --color-urg-mid-edge: #8c7a00;
-    --color-urg-high: #f39735;
-    --color-urg-high-edge: #a85a00;
-    --color-urg-crit: #f33535;
-    --color-urg-crit-edge: #c62828;
-
-    --radius-card: 20px;
-    --radius-field: 14px;
-}
-
-@utility display {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-stretch: 78%;
-    line-height: 1.05;
-    letter-spacing: -0.01em;
-}
-
-@utility eyebrow {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-}
-
-@utility dotted-canvas {
-    background-color: var(--color-canvas);
-    background-image: radial-gradient(var(--color-dots) 1.2px, transparent 1.6px);
-    background-size: 28px 28px;
-}
+@import './theme.css';
 
 @layer base {
     html {
