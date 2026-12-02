@@ -35,8 +35,9 @@ const control =
             <component
                 :is="as"
                 :id="id"
-                v-model="model"
+                :value="model"
                 v-bind="$attrs"
+                @input="model = $event.target.value"
                 :aria-invalid="error ? 'true' : undefined"
                 :aria-describedby="describedBy"
                 :class="cn(control, error ? 'border-alert' : 'border-field', as === 'textarea' && 'min-h-32 resize-y')"

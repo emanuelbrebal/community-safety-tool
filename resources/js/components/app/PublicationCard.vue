@@ -18,7 +18,7 @@ const p = computed(() => props.publication);
 // O morador nunca recebe o autor de um aviso anônimo (PublicationResource).
 const authorName = computed(() => {
     const a = p.value.author;
-    if (p.value.is_mine) return p.value.anonymous ? 'Você, como anônimo' : `${a?.first_name ?? 'Você'} · você`;
+    if (p.value.is_mine) return p.value.anonymous ? 'Você, como anônimo' : a?.first_name ? `${a.first_name} · você` : 'Você';
     if (!a) return 'Morador anônimo';
     return [a.first_name, a.surname].filter(Boolean).join(' ');
 });
