@@ -12,5 +12,4 @@
 @import './appBlade.css' layer(legacy);
 @import './mainLayout.css' layer(legacy);
 @import './adminLayout.css' layer(legacy);
-@import './login.css' layer(legacy);
 @import './flashMessages.css' layer(legacy);

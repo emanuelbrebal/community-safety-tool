@@ -49,13 +49,6 @@ jobs:
       - name: Binários nativos para Linux
         run: npm install --no-save --no-audit --no-fund @rollup/rollup-linux-x64-gnu@4.40.0 lightningcss-linux-x64-gnu@1.29.2 @tailwindcss/oxide-linux-x64-gnu@4.1.4
 
-      # O front importa imagens de storage/ via Vite. O logo do login não está
-      # versionado; em CI usamos o placeholder para o build não quebrar.
-      - name: Preparar imagens para o build
-        run: |
-          php artisan storage:link
-          cp "storage/app/public/img/profile-picture-placeholder.png" "storage/app/public/img/Logo Comunidade Alerta Login.png"
-
       - name: Build do front
         run: npm run build
 
