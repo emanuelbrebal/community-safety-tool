@@ -1,7 +1,12 @@
 <script setup>
+// Tela ainda no visual antigo: Bootstrap só enquanto ela estiver aberta.
+import { useLegacyStyles } from "@/composables/useLegacyStyles";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import MainLayout from "@/Layouts/MainLayout.vue";
 import { useForm } from "@inertiajs/vue3";
 import { ref, onMounted } from "vue";
+
+useLegacyStyles();
 
 defineOptions({ layout: MainLayout });
 

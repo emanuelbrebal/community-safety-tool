@@ -1,53 +1,42 @@
 <script setup>
-import LoginLayout from "@/Layouts/LoginLayout.vue";
-import { useForm } from "@inertiajs/vue3";
-import PersonalRegister from "@/Pages/Registers/PersonalRegister.vue";
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { UserRound } from 'lucide-vue-next';
+import LoginLayout from '@/Layouts/LoginLayout.vue';
+import PersonalRegister from '@/Pages/Registers/PersonalRegister.vue';
+import Button from '@/components/ui/Button.vue';
 
 defineOptions({ layout: LoginLayout });
 
 const form = useForm({
-  first_name: "",
-  surname: "",
-  email: "",
-  password: "",
-  invite_code: "",
-  terms: false,
+    first_name: '',
+    surname: '',
+    email: '',
+    password: '',
+    invite_code: '',
+    terms: false,
 });
 
-const submit = () => {
-  form.post(route("createRegister"));
-};
-const login = () => {
-  form.get(route("redirectLoginUser"));
-};
+const loginHref = route('redirectLoginUser');
+const submit = () => form.post(route('createRegister'), { onFinish: () => form.reset('password') });
 </script>
 
 <template>
-  <div class="painel-registro">
-    <div class="painel-esquerdo-registro -usuario">
-      <div class=""></div>
-      <img
-        class="register-img"
-        src="/storage/app/public/img/Logo Comunidade Alerta Login.png"
-        alt=""
-      />
-      <p class="login-subtext">
-        Projeto Acadêmico e sem fins lucrativos. <br />
-        Feito por: Emanuel Victor de Melo Brebal
-      </p>
-    </div>
+    <Head title="Cadastro por convite" />
+    <header class="flex flex-col gap-2">
+        <p class="eyebrow">Cadastro por convite</p>
+        <h1 class="display text-5xl">Entrar na sua comunidade</h1>
+    </header>
 
-    <div class="col painel-direito-registro">
-      <form class="px-4 py-3" @submit.prevent="submit">
+    <form class="flex flex-col gap-6" novalidate @submit.prevent="submit">
         <PersonalRegister v-model:form="form" />
+        <Button type="submit" size="lg" class="w-full sm:w-auto sm:self-start" :disabled="form.processing">
+            <UserRound aria-hidden="true" />
+            {{ form.processing ? 'Criando conta…' : 'Criar conta' }}
+        </Button>
+    </form>
 
-        <div class="row d-flex justify-content-center mt-4 mb-3">
-          <button class="btn btn-register" type="submit">Cadastrar</button>
-        </div>
-        <div class="row">
-             <p class="d-flex justify-content-end">Já possui uma conta?<a class="register-link" @click="login"> Faça login agora!</a></p>
-         </div>
-      </form>
-    </div>
-  </div>
+    <p class="border-t-2 border-line pt-5 text-muted">
+        Já tem conta?
+        <Link :href="loginHref" class="font-semibold text-brand underline-offset-4 hover:underline">Entrar</Link>
+    </p>
 </template>

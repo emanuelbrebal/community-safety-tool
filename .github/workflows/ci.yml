@@ -43,17 +43,15 @@ jobs:
       - name: Instalar dependências JS
         run: npm ci
 
-      # O package-lock.json foi gerado no Windows e só traz o binário nativo do
-      # rollup para win32 (bug conhecido do npm com dependências opcionais).
-      - name: Binário nativo do rollup para Linux
-        run: npm install --no-save --no-audit --no-fund @rollup/rollup-linux-x64-gnu@4.40.0
+      # O package-lock.json foi gerado no Windows e só traz os binários nativos
+      # para win32 (bug conhecido do npm com dependências opcionais): rollup,
+      # lightningcss e o oxide do Tailwind 4.
+      - name: Binários nativos para Linux
+        run: npm install --no-save --no-audit --no-fund @rollup/rollup-linux-x64-gnu@4.40.0 lightningcss-linux-x64-gnu@1.29.2 @tailwindcss/oxide-linux-x64-gnu@4.1.4
 
-      # O front importa imagens de storage/ via Vite. O logo do login não está
-      # versionado; em CI usamos o placeholder para o build não quebrar.
-      - name: Preparar imagens para o build
-        run: |
-          php artisan storage:link
-          cp "storage/app/public/img/profile-picture-placeholder.png" "storage/app/public/img/Logo Comunidade Alerta Login.png"
+      # As telas antigas importam o placeholder de storage/ via Vite.
+      - name: Link do storage para o build
+        run: php artisan storage:link
 
       - name: Build do front
         run: npm run build
