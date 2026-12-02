@@ -3,10 +3,11 @@
  * Paleta original do app (azul #313EB7, vermelho #B73133, cinza #D9D9D9)
  * sobre um fundo claro; tipografia e formas herdadas da landing.
  *
- * A camada "legacy" fica abaixo de tudo: o Bootstrap das telas ainda não
- * migradas (resources/css/legacy.css) nunca sobrescreve as telas novas.
+ * A camada "legacy" (Bootstrap das telas ainda não migradas, carregado só
+ * enquanto elas estão abertas) fica acima do reset do Tailwind e abaixo
+ * dos utilitários: o formulário antigo mantém o visual e o shell novo não muda.
  */
-@layer legacy, theme, base, components, utilities;
+@layer theme, base, legacy, components, utilities;
 
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/wdth.css';
