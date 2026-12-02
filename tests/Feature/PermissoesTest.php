@@ -128,6 +128,24 @@ class PermissoesTest extends TestCase
         $this->actingAs($this->adminB)->get("/update-user/{$this->moradorA2->id}")->assertForbidden();
     }
 
+    public function test_morador_que_salva_o_proprio_perfil_volta_ao_perfil_e_sindico_a_lista(): void
+    {
+        $dados = ['first_name' => 'Novo', 'surname' => 'Nome', 'email' => $this->moradorA1->email];
+
+        $this->actingAs($this->moradorA1)
+            ->post("/update-user-post/{$this->moradorA1->id}", $dados)
+            ->assertRedirect(route('redirectUpdateUser', $this->moradorA1));
+        $this->actingAs($this->moradorA1)->get(route('redirectUpdateUser', $this->moradorA1))->assertOk();
+
+        $this->actingAs($this->moradorA1)
+            ->post("/update-user-housing-profile-post/{$this->moradorA1->id}", ['housing_questions' => []])
+            ->assertRedirect(route('redirectUpdateUser', $this->moradorA1));
+
+        $this->actingAs($this->adminA)
+            ->post("/update-user-post/{$this->moradorA2->id}", ['first_name' => 'X', 'surname' => 'Y', 'email' => $this->moradorA2->email])
+            ->assertRedirect(route('redirectListUsers'));
+    }
+
     public function test_admin_nao_desativa_outro_admin_de_outra_comunidade(): void
     {
         $this->actingAs($this->adminA)->post("/deactivate-admin/{$this->adminB->id}")->assertForbidden();

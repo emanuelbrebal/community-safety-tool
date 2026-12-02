@@ -24,7 +24,7 @@ class UserController extends Controller
             DB::beginTransaction();
             $this->userService->updateUser($request, $user->id);
             DB::commit();
-            return redirect()->route('redirectListUsers')->with('success', 'Usuário atualizado com sucesso!');
+            return $this->depoisDeSalvar($request, $user)->with('success', 'Usuário atualizado com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Erro ao atualizar o usuário!');
@@ -36,7 +36,7 @@ class UserController extends Controller
             DB::beginTransaction();
             $this->userService->updateUserAddress($request, $user->id);
             DB::commit();
-            return redirect()->route('redirectListUsers')->with('success', 'Endereço de usuário atualizado com sucesso!');
+            return $this->depoisDeSalvar($request, $user)->with('success', 'Endereço de usuário atualizado com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Erro ao atualizar o endereço do usuário!');
@@ -49,11 +49,22 @@ class UserController extends Controller
             DB::beginTransaction();
             $this->userService->updateFillUserHousingProfileAnswers($request, $user->id);
             DB::commit();
-            return redirect()->route('redirectListUsers')->with('success', 'Perfil de moradia de usuário atualizado com sucesso!');
+            return $this->depoisDeSalvar($request, $user)->with('success', 'Perfil de moradia de usuário atualizado com sucesso!');
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Erro ao atualizar o Perfil de moradia do usuário!');
         }
+    }
+
+    /**
+     * Quem editou o próprio perfil volta ao perfil; o síndico volta à lista de membros.
+     * (A lista é só de síndico: mandar o morador para lá dava 403 depois de salvar.)
+     */
+    private function depoisDeSalvar(Request $request, User $user)
+    {
+        return $request->user()?->is($user)
+            ? redirect()->route('redirectUpdateUser', $user)
+            : redirect()->route('redirectListUsers');
     }
 
     public function banUser(User $user)
