@@ -1,260 +1,52 @@
 <script setup>
-// Tela ainda no visual antigo: carrega o Bootstrap na camada "legacy".
-import "@css/legacy.css";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
-import MainLayout from "@/Layouts/MainLayout.vue";
-import { useForm } from "@inertiajs/vue3";
-import { router } from "@inertiajs/vue3";
+import { computed, ref } from 'vue';
+import { Plus, Inbox } from 'lucide-vue-next';
+import MainLayout from '@/Layouts/MainLayout.vue';
+import Button from '@/components/ui/Button.vue';
+import PublicationCard from '@/components/app/PublicationCard.vue';
+import FeedFilters from '@/components/app/FeedFilters.vue';
+import { FILTERS, countBy } from '@/components/app/feedFilters';
 
 defineOptions({ layout: MainLayout });
 
 const props = defineProps({
-  user: Object,
-  user_id: Number,
-  admin: Object, 
-  admin_community_id: Number,
-  publications: Array,
-  publicationMedia: Object,
-  community: String
+    user: Object,
+    user_id: Number,
+    publications: { type: Array, default: () => [] },
+    community: String,
 });
 
-const form = useForm();
-
-const redirectCreatePublication = () => {
-  form.get(window.route("redirectCreatePublication"));
-};
-
-const navigation = {
-  redirectUpdatePublication: (id) =>
-    router.visit(window.route("redirectUpdatePublication", id)),
-  deactivatePublication: (id) =>
-    form.post(window.route("deactivatePublication", id)),
-  reactivatePublication: (id) =>
-    form.post(window.route("reactivatePublication", id)),
-};
+const createHref = route('redirectCreatePublication');
+const filter = ref('all');
+const options = computed(() =>
+    Object.entries(FILTERS).map(([key, f]) => ({ key, label: f.label, count: countBy(props.publications, key) })),
+);
+// Resolvidos vão para o fim; o resto mantém a ordem do servidor (urgência, data).
+const visible = computed(() =>
+    props.publications.filter(FILTERS[filter.value].test).sort((a, b) => Number(a.solved) - Number(b.solved)),
+);
 </script>
 
 <template>
-  <div class="container publication mb-3 d-grid justify-content-center">
-    <h4>Conte a todos o que está acontecendo em {{ props.community }}</h4>
-    <button
-      class="btn btn-success me-2 btn-publicate"
-      @click="redirectCreatePublication"
-    >
-      Criar Publicação
-    </button>
-  </div>
-
-  <div
-    class="container publication mb-3 d-grid justify-content-center"
-    v-if="props.publications.length === 0"
-  >
-    <h3>A comunidade está segura! Bom trabalho!</h3>
-  </div>
-
-  <div
-    class="container publication mb-3"
-    v-for="publication in publications"
-    :key="publication.id"
-  >
-    <div class="user-infos row mb-5">
-      <div class="d-flex justify-content-between" id="author-content">
-        <div class="profile-pic">
-          <img
-            v-if="publication.author"
-            :src="publication.author.profile_picture_url"
-            alt="Foto de perfil do autor da publicação"
-            class="img-fluid author-profile-picture"
-          />
-          <img
-            v-if="!publication.author"
-            :src="`/storage/img/profile-picture-placeholder.png`"
-            alt="Foto de perfil do autor da publicação"
-            class="img-fluid author-profile-picture"
-          />
-
-          <div class="">
-            Autor:
-            {{
-              publication.author?.first_name ?? "Anônimo"
-            }}
-
-            <br />
-
-            Endereço do Autor:
-            {{
-              publication.anonymous
-                ? "Não identificado"
-                : publication.address.public_place +
-                  ", " +
-                  publication.address.number
-            }}
-          </div>
+    <header class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex flex-col gap-1.5">
+            <p class="eyebrow">{{ community ?? 'Sua comunidade' }} · {{ publications.length }} {{ publications.length === 1 ? 'aviso' : 'avisos' }}</p>
+            <h1 class="display text-[clamp(2.4rem,6vw,3.6rem)]">O que está acontecendo</h1>
         </div>
+        <Button :href="createHref" size="lg"><Plus aria-hidden="true" /> Nova publicação</Button>
+    </header>
 
-        <div class="">
-          <div>
-            <div class="d-flex justify-content-between publication-date">
-              Data de publicação:
-              {{ new Date(publication.created_at).toLocaleDateString("pt-BR") }}
-              <button
-                class="button-three-dots"
-                data-bs-toggle="modal"
-                :data-bs-target="'#modal_options_' + publication.id"
-                @click.prevent
-                v-if="publication.can_manage"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fill="currentColor"
-                    d="M10.001 7.8a2.2 2.2 0 1 0 0 4.402A2.2 2.2 0 0 0 10 7.8zm0-2.6A2.2 2.2 0 1 0 9.999.8a2.2 2.2 0 0 0 .002 4.4m0 9.6a2.2 2.2 0 1 0 0 4.402a2.2 2.2 0 0 0 0-4.402"
-                  />
-                </svg>
-              </button>
+    <FeedFilters v-if="publications.length" v-model="filter" :options="options" />
 
-              <div
-                class="modal fade"
-                :id="'modal_options_' + publication.id"
-                tabindex="-1"
-                :aria-labelledby="'modal_options_' + publication.id"
-                aria-hidden="true"
-              >
-                <div class="modal-dialog">
-                  <div class="modal-content modal-update-users">
-                    <div class="modal-header">
-                      <h1 class="modal-title fs-5">
-                        Opções da publicação: {{ publication.title }}
-                      </h1>
-                    </div>
-                    <div class="modal-body modal-options-publication">
-                      <button
-                        type="button"
-                        class="btn btn-primary"
-                        @click="
-                          navigation.redirectUpdatePublication(publication.id)
-                        "
-                        data-bs-dismiss="modal"
-                      >
-                        Editar Publicação
-                      </button>
-                      <div v-if="publication.active">
-                        <form>
-                          <button
-                            type="button"
-                            class="btn btn-danger"
-                            @click="
-                              navigation.deactivatePublication(publication.id)
-                            "
-                            data-bs-dismiss="modal"
-                          >
-                            Desativar Publicação
-                          </button>
-                        </form>
-                      </div>
-                      <div v-if="!publication.active">
-                        <form>
-                          <button
-                            type="button"
-                            class="btn btn-success"
-                            @click="
-                              navigation.reactivatePublication(publication.id)
-                            "
-                            data-bs-dismiss="modal"
-                          >
-                            Reativar Publicação
-                          </button>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+    <section v-if="visible.length" aria-label="Avisos" class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))]">
+        <PublicationCard v-for="p in visible" :key="p.id" :publication="p" />
+    </section>
 
-            <div>
-              Hora de publicação:
-              {{
-                new Date(publication.created_at).toLocaleTimeString("pt-BR", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
-              }}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div v-else class="flex flex-col items-center gap-3 rounded-card border-2 border-dashed border-field/60 bg-surface px-6 py-14 text-center">
+        <Inbox class="size-10 text-muted" aria-hidden="true" />
+        <p class="display text-3xl">{{ publications.length ? 'Nada neste filtro.' : 'A comunidade está tranquila.' }}</p>
+        <p class="max-w-[46ch] text-muted">
+            {{ publications.length ? 'Escolha outro filtro para ver os demais avisos.' : 'Nenhum aviso no último mês. Se algo acontecer, publique para todos ficarem sabendo.' }}
+        </p>
     </div>
-
-    <div id="publication-content">
-      <div class="row mb-3">
-        <div class="col-md-8">
-          Título:
-          {{ publication.title }}
-        </div>
-
-        <div class="col-md-4">
-          <div class="row urgency-box">
-            Ocorrido: {{ publication.incident.incident }}
-            <div class="urgency" :class="publication.urgency.color">
-              Urgência:
-              {{ publication.urgency.urgency }}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div v-if="publication.media && publication.media.length">
-      <div class="mb-3 media-content"
-      >
-        <img 
-        v-for="(media, index) in publication.media"
-        :key="index"
-          :src="media.url"
-          alt="Imagem da publicação"
-          class="img-fluid media-preview"
-        />
-      </div>
-    </div>
-
-    <div
-      v-if="publication.address"
-      class="mb-3 content"
-      id="publication_address"
-    >
-      <div class="row">
-        <div class="col-md-8">
-          Logradouro do ocorrido:
-          {{ publication.address.public_place }}
-        </div>
-        <div class="col-md-4">
-          Número:
-          {{ publication.address.number }}
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col-md-12">
-          Ponto de referência:
-          {{ publication.address.complement }}
-        </div>
-      </div>
-      <div class="col-md-12">
-        <span>Quando aconteceu?</span>
-        No dia:
-          {{ new Date(publication.incident_date).toLocaleDateString("pt-BR") }},
-        na hora:
-          {{ publication.incident_time }}
-       
-
-      </div>
-    </div>
-    <div class="mb-3 content">
-      {{ publication.message }}
-    </div>
-  </div>
 </template>

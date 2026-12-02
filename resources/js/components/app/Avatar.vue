@@ -10,7 +10,11 @@ const props = defineProps({
 });
 
 const initial = computed(() => (props.person?.first_name ?? '?').trim().charAt(0).toUpperCase());
-const photo = computed(() => props.person?.profile_picture_url ?? null);
+// A foto padrão do seed não identifica ninguém: nesse caso mostra a inicial.
+const photo = computed(() => {
+    const url = props.person?.profile_picture_url ?? null;
+    return url && !url.includes('placeholder') ? url : null;
+});
 const box = computed(() => (props.size === 'sm' ? 'size-8 text-sm' : 'size-10 text-base'));
 </script>
 
