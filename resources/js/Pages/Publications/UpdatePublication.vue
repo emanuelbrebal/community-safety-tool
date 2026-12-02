@@ -1,167 +1,124 @@
 <script setup>
-// Tela ainda no visual antigo: Bootstrap só enquanto ela estiver aberta.
-import { useLegacyStyles } from "@/composables/useLegacyStyles";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
-import MainLayout from "@/Layouts/MainLayout.vue";
-import { useForm } from "@inertiajs/vue3";
-import { ref, onMounted } from "vue";
-
-useLegacyStyles();
+import { computed, ref } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { SwitchRoot, SwitchThumb } from 'reka-ui';
+import { ArrowLeft, ImagePlus, Save } from 'lucide-vue-next';
+import MainLayout from '@/Layouts/MainLayout.vue';
+import Button from '@/components/ui/Button.vue';
+import Field from '@/components/ui/Field.vue';
+import UrgencyBadge from '@/components/app/UrgencyBadge.vue';
 
 defineOptions({ layout: MainLayout });
 
 const props = defineProps({
-  incidents: Array,
-  urgencies: Array,
-  publication: Object,
-  publication_address: Object,
-  publication_media: Object,
+    incidents: Array,
+    urgencies: Array,
+    publication: Object,
+    publication_address: Object,
+    publication_media: [Array, Object],
 });
 
+const addr = props.publication_address ?? {};
 const form = useForm({
-  title: "",
-  message: "",
-  anonymous: "",
-  public_place: "",
-  number: "",
-  complement: "",
-  image: null,
-  incident_time: "",
-  incident_date: "",
+    title: props.publication.title ?? '',
+    message: props.publication.message ?? '',
+    anonymous: Boolean(props.publication.anonymous),
+    public_place: addr.public_place ?? '',
+    number: addr.number ?? '',
+    complement: addr.complement ?? '',
+    image: null,
+    incident_date: String(props.publication.incident_date ?? '').slice(0, 10),
+    incident_time: String(props.publication.incident_time ?? '').slice(0, 5),
 });
 
-onMounted(() => {
-  form.title = props.publication.title;
-  form.message = props.publication.message;
-  form.anonymous = props.publication.anonymous;
-  form.public_place = props.publication_address.public_place;
-  form.number = props.publication_address.number;
-  form.complement = props.publication_address.complement;
-  form.incident_date = props.publication.incident_date;
-  form.incident_time = props.publication.incident_time;
-});
+const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const media = computed(() => (Array.isArray(props.publication_media) ? props.publication_media : []));
+const preview = ref(null);
+const currentImage = computed(() => preview.value ?? (media.value[0]?.path ? `/storage/${media.value[0].path}` : null));
 
-
-const submit = (id) => {
-  form.post(route("updatePublication", id));
-};
-
-const imageUrl = ref(null);
-function handleFileUpload(event) {
-  const file = event.target.files[0];
-  if (file && file.type.startsWith("image/")) {
+function onFile(event) {
+    const file = event.target.files?.[0] ?? null;
+    if (!file || !file.type.startsWith('image/')) return;
     form.image = file;
-    imageUrl.value = URL.createObjectURL(file);
-  }
+    if (preview.value) URL.revokeObjectURL(preview.value);
+    preview.value = URL.createObjectURL(file);
 }
+
+const backHref = route('redirectHome');
+const submit = () => form.post(route('updatePublication', props.publication.id), { forceFormData: true, preserveScroll: true });
 </script>
 
 <template>
-  <div class="">
-    <form
-      class="px-4 py-3"
-      @submit="submit(publication.id)"
-      enctype="multipart/form-data"
-    >
-      <div class="row mb-3">
-        <h3>Edição da publicação</h3>
-        <div class="col-md-4">
-          <label for="title">Título da publicação:</label>
-          <input type="text" class="form-control" v-model="form.title" />
-        </div>
-        <div class="col-md-4">
-          <label for="incident">Tipo do Ocorrido:</label>
-          <p>{{ publication.incident.incident }}</p>
-        </div>
+    <Head title="Editar aviso" />
+    <header class="flex flex-col gap-1.5">
+        <p class="eyebrow">Editar aviso</p>
+        <h1 class="display text-[clamp(2.2rem,5vw,3.2rem)]">{{ publication.title }}</h1>
+    </header>
 
-        <div class="col-md-2">
-          <label for="urgency">Urgência:</label>
-          <p>{{ publication.urgency.urgency }}</p>
-        </div>
-      </div>
-      <div class="mb-3 row">
-        <div class="col-md-4">
-          <label for="image">Tem imagens?</label>
-          <input
-            type="file"
-            class="form-control"
-            accept="image/png, image/jpeg, image/jpg"
-            @change="handleFileUpload"
-          />
-        </div>
-        <div class="col-md-8 media-show">
-          <img
-            v-if="props.publication.media"
-            :src="`/storage/${props.publication.media.path}`"
-            alt="Foto de perfil do autor da publicação"
-            class="img-fluid media-preview-update"
-          />
-          <img
-            v-else
-            src="/public/storage/img/profile-picture-placeholder.png"
-            alt="Foto de perfil padrão"
-            class="img-fluid media-preview-update"
-          />
-        </div>
-      </div>
+    <form novalidate class="flex flex-col gap-5" @submit.prevent="submit">
+        <section aria-labelledby="sec-oque" class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 sm:p-7">
+            <h2 id="sec-oque" class="display text-2xl">O quê</h2>
+            <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
+                <span>Tipo: <strong class="text-ink">{{ publication.incident?.incident }}</strong></span>
+                <UrgencyBadge :urgency="publication.urgency" />
+                <span>O tipo não muda depois de publicado.</span>
+            </div>
+            <Field v-model="form.title" label="Título" maxlength="255" :error="form.errors.title" />
+            <Field v-model="form.message" as="textarea" label="O que aconteceu" maxlength="5000" :error="form.errors.message" />
+            <div class="flex flex-wrap items-center gap-4">
+                <img v-if="currentImage" :src="currentImage" alt="Foto atual do aviso" class="h-24 w-36 rounded-2xl border-2 border-line object-cover" />
+                <label
+                    for="image"
+                    class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-field px-4 font-semibold hover:border-ink has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-brand"
+                >
+                    <ImagePlus class="size-5" aria-hidden="true" />
+                    {{ currentImage ? 'Trocar foto' : 'Adicionar foto' }}
+                    <input id="image" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" aria-describedby="image-hint" @change="onFile" />
+                </label>
+                <span id="image-hint" class="text-sm text-muted">jpg, png ou webp, até 5 MB.</span>
+            </div>
+            <p v-if="form.errors.image" class="text-sm font-medium text-alert">{{ form.errors.image }}</p>
+        </section>
 
-      <div class="col">
-        <label for="message">O que aconteceu?</label>
-        <textarea
-          rows="5"
-          class="form-control"
-          v-model="form.message"
-        ></textarea>
-      </div>
+        <section aria-labelledby="sec-onde" class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 sm:p-7">
+            <h2 id="sec-onde" class="display text-2xl">Onde</h2>
+            <Field v-model="form.public_place" label="Local" maxlength="255" :error="form.errors.public_place" />
+            <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                <Field v-model="form.number" label="Número" optional maxlength="20" :error="form.errors.number" />
+                <Field v-model="form.complement" label="Ponto de referência" optional maxlength="255" :error="form.errors.complement" />
+            </div>
+        </section>
 
-      <hr />
-      <div class="row mb-3">
-        <h3>Onde aconteceu?</h3>
-        <div class="col">
-          <label for="public_place">Logradouro do ocorrido</label>
-          <input type="text" class="form-control" v-model="form.public_place" />
-        </div>
-        <div class="col-md-2">
-          <label for="number">Número</label>
-          <input type="text" class="form-control" v-model="form.number" />
-        </div>
-      </div>
-      <div class="mb-3">
-        <label for="complement">Ponto de referência</label>
-        <input type="text" class="form-control" v-model="form.complement" />
-      </div>
+        <section aria-labelledby="sec-quando" class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 sm:p-7">
+            <h2 id="sec-quando" class="display text-2xl">Quando e quem aparece</h2>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <Field v-model="form.incident_date" label="Data" type="date" :max="today" :error="form.errors.incident_date" />
+                <Field v-model="form.incident_time" label="Hora aproximada" type="time" :error="form.errors.incident_time" />
+            </div>
+            <div class="flex items-start justify-between gap-4 rounded-field border-2 border-line p-4">
+                <div class="flex flex-col gap-1">
+                    <label id="anon-label" for="anon" class="font-semibold">Publicar como anônimo</label>
+                    <p id="anon-desc" class="text-sm text-muted">Os vizinhos veem a máscara no lugar do nome. Só o síndico sabe quem publicou.</p>
+                </div>
+                <SwitchRoot
+                    id="anon"
+                    v-model="form.anonymous"
+                    aria-labelledby="anon-label"
+                    aria-describedby="anon-desc"
+                    class="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 border-field bg-track transition-colors data-[state=checked]:border-brand data-[state=checked]:bg-brand"
+                >
+                    <SwitchThumb class="block size-6 translate-x-0.5 rounded-full bg-surface shadow transition-transform data-[state=checked]:translate-x-[1.6rem]" />
+                </SwitchRoot>
+            </div>
+        </section>
 
-      <div class="mb-3 row">
-        <div class="col-md-2">
-          <label for="incident_date">Data do ocorrido</label>
-          <input
-            type="date"
-            class="form-control"
-            v-model="form.incident_date"
-          />
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <Link :href="backHref" class="inline-flex items-center gap-2 font-semibold text-ink underline underline-offset-4">
+                <ArrowLeft class="size-4" aria-hidden="true" /> Voltar ao quadro
+            </Link>
+            <Button type="submit" :disabled="form.processing">
+                <Save aria-hidden="true" /> {{ form.processing ? 'Salvando…' : 'Salvar alterações' }}
+            </Button>
         </div>
-        <div class="col-md-2">
-          <label for="incident_time">Hora do ocorrido</label>
-          <input
-            type="time"
-            class="form-control"
-            v-model="form.incident_time"
-          />
-        </div>
-      </div>
-
-      <div class="col">
-        <br />
-        <label for="anonymous">Deseja que sua publicação seja anônima?</label>
-        <input
-          type="checkbox"
-          class="form-check-input"
-          v-model="form.anonymous"
-        />
-      </div>
-      <div class="d-grid gap-2 d-md-flex justify-content-md-center">
-        <button class="btn btn-success" type="submit">Publicar</button>
-      </div>
     </form>
-  </div>
 </template>

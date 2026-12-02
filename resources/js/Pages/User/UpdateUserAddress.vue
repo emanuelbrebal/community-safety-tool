@@ -1,115 +1,70 @@
 <script setup>
-// Tela ainda no visual antigo: Bootstrap só enquanto ela estiver aberta.
-import { useLegacyStyles } from "@/composables/useLegacyStyles";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
-import { useForm } from "@inertiajs/vue3";
-import { onMounted } from "vue";
-import MainLayout from "@/Layouts/MainLayout.vue";
-
-useLegacyStyles();
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { ArrowLeft, CircleAlert, Save } from 'lucide-vue-next';
+import MainLayout from '@/Layouts/MainLayout.vue';
+import Button from '@/components/ui/Button.vue';
+import Field from '@/components/ui/Field.vue';
 
 defineOptions({ layout: MainLayout });
 
 const props = defineProps({
-  user: Object,
-  address: Object,
-  communities: Object,
+    user: Object,
+    address: Object,
+    communities: [Array, Object],
 });
 
+const a = props.address ?? {};
 const form = useForm({
-  public_place: "",
-  number: "",
-  complement: "",
-  zip_code: "",
-  district: "",
-  municipality: "",
-  state: "",
+    community_id: a.community_id ?? null,
+    zip_code: a.zip_code ?? '',
+    public_place: a.public_place ?? '',
+    number: a.number ?? '',
+    complement: a.complement ?? '',
+    district: a.district ?? '',
+    municipality: a.municipality ?? '',
+    state: a.state ?? '',
 });
 
-onMounted(() => {
-  form.community_id = props.address.community_id;
-  form.public_place = props.address.public_place;
-  form.number = props.address.number;
-  form.complement = props.address.complement;
-  form.zip_code = props.address.zip_code;
-  form.district = props.address.district;
-  form.municipality = props.address.municipality;
-  form.state = props.address.state;
-});
-
-const submit = (id) => {
-  form.post(route("updateUserAddress", id));
-};
+const backHref = route('redirectUpdateUser', props.user.id);
+const submit = () => form.post(route('updateUserAddress', props.user.id));
 </script>
 
 <template>
-  <div>
-    <h3 class="px-4 py-3">Cadastro de Endereço</h3>
-    <form
-      class="px-4 py-3"
-      @submit.prevent="submit(user.id)"
-      enctype="multipart/form-data"
-    >
-      <div class="row">
-        <div class="mb-3 form-group">
-          <label for="community_id">Comunidade: {{ address.community.community }}</label>
+    <Head title="Endereço" />
+    <header class="flex flex-col gap-1.5">
+        <p class="eyebrow">Perfil · endereço</p>
+        <h1 class="display text-[clamp(2.4rem,6vw,3.6rem)]">Onde você mora</h1>
+    </header>
+
+    <form novalidate class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 sm:p-7" @submit.prevent="submit">
+        <p v-if="!address" role="status" class="flex gap-3 rounded-field border-2 border-urg-mid-edge px-4 py-3">
+            <CircleAlert class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            Ainda não há endereço vinculado à sua conta. Peça ao síndico para cadastrá-lo; depois você pode ajustar os dados aqui.
+        </p>
+        <p v-if="address?.community?.community" class="text-muted">
+            Comunidade: <strong class="text-ink">{{ address.community.community }}</strong>
+        </p>
+        <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <Field v-model="form.zip_code" label="CEP" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" :error="form.errors.zip_code" />
+            <Field v-model="form.public_place" label="Rua" autocomplete="address-line1" :error="form.errors.public_place" />
+        </div>
+        <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <Field v-model="form.number" label="Número" :error="form.errors.number" />
+            <Field v-model="form.complement" label="Complemento" optional hint="Bloco, apartamento ou ponto de referência." :error="form.errors.complement" />
+        </div>
+        <div class="grid gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)]">
+            <Field v-model="form.district" label="Bairro" :error="form.errors.district" />
+            <Field v-model="form.municipality" label="Município" autocomplete="address-level2" :error="form.errors.municipality" />
+            <Field v-model="form.state" label="UF" maxlength="2" autocomplete="address-level1" class="[&_input]:uppercase" :error="form.errors.state" />
         </div>
 
-        <div class="form-group row mb-3">
-          <div class="col form-group">
-            <label for="public_place">Logradouro:</label>
-            <input
-              type="text"
-              class="form-control"
-              v-model="form.public_place"
-            />
-          </div>
-          <div class="col form-group">
-            <label for="number">Número:</label>
-            <input type="text" class="form-control" v-model="form.number" />
-          </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-5">
+            <Link :href="backHref" class="inline-flex items-center gap-2 font-semibold text-ink underline underline-offset-4">
+                <ArrowLeft class="size-4" aria-hidden="true" /> Voltar ao perfil
+            </Link>
+            <Button type="submit" :disabled="form.processing || !address">
+                <Save aria-hidden="true" /> {{ form.processing ? 'Salvando…' : 'Salvar endereço' }}
+            </Button>
         </div>
-
-        <div class="form-group mb-3">
-          <label for="complement">Complemento:</label>
-          <textarea
-            class="form-control"
-            v-model="form.complement"
-            id="complement"
-            cols="30"
-            rows="3"
-          ></textarea>
-        </div>
-
-        <div class="form-group row mb-3">
-          <div class="col form-group">
-            <label for="zip_code">CEP:</label>
-            <input type="text" class="form-control" v-model="form.zip_code" />
-          </div>
-          <div class="col form-group">
-            <label for="district">Bairro:</label>
-            <input type="text" class="form-control" v-model="form.district" />
-          </div>
-        </div>
-
-        <div class="form-group row mb-3">
-          <div class="col form-group">
-            <label for="municipality">Município:</label>
-            <input
-              type="text"
-              class="form-control"
-              v-model="form.municipality"
-            />
-          </div>
-          <div class="col form-group">
-            <label for="state">Estado:</label>
-            <input type="text" class="form-control" v-model="form.state" />
-          </div>
-        </div>
-        <div class="d-flex justify-content-center">
-          <button class="btn btn-primary" type="submit">Editar Endereço</button>
-        </div>
-      </div>
     </form>
-  </div>
 </template>
