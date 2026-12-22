@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Atrás do proxy do provedor: sem isso as URLs saem em http.
+        $middleware->trustProxies(at: '*');
+        $middleware->web(append: [\App\Http\Middleware\RestricoesDaDemo::class]);
+
         // Visitante vai para o login; quem já está logado não volta às telas de login/cadastro.
         $middleware->redirectGuestsTo(fn () => route('redirectLoginUser'));
         $middleware->redirectUsersTo(fn () => route('redirectHome'));
