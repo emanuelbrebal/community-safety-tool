@@ -1,0 +1,107 @@
+/*
+ * Landing pública. Mesmos tokens do app (theme.css): a página é o quadro de
+ * avisos do hall, e os avisos dela são os próprios cards do produto.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import './theme.css';
+
+@source '../views/landing.blade.php';
+@source '../views/components/landing';
+
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+    }
+
+    body {
+        background: var(--color-canvas);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-size: 1.0625rem;
+        line-height: 1.6;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-brand);
+        outline-offset: 3px;
+    }
+
+    h1,
+    h2 {
+        text-wrap: balance;
+    }
+
+    p,
+    li,
+    dd {
+        text-wrap: pretty;
+    }
+
+    a,
+    button {
+        touch-action: manipulation;
+    }
+
+    .on-brand :focus-visible {
+        outline-color: var(--color-surface);
+    }
+}
+
+/* Avisos presos no quadro: tachinha no topo e leve inclinação, como papel no mural. */
+@utility pinned {
+    position: relative;
+    rotate: var(--tilt, 0deg);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.06), 0 10px 24px -14px rgb(0 0 0 / 0.35);
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: -9px;
+        left: 50%;
+        translate: -50% 0;
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 35% 35%, #e0605f 0 30%, var(--color-alert) 31%);
+        box-shadow: 0 2px 2px rgb(0 0 0 / 0.3);
+    }
+}
+
+/* O único momento animado da página: os avisos são pregados um a um ao carregar. */
+@keyframes pin-in {
+    from {
+        opacity: 0;
+        translate: 0 -28px;
+        rotate: 0deg;
+    }
+    70% {
+        opacity: 1;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+        rotate: var(--tilt, 0deg);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .js .pin-in {
+        animation: pin-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: var(--delay, 0ms);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* O aviso que some no grupo: a conversa empurra o topo para fora da vista. */
+.chat-fade {
+    mask-image: linear-gradient(to bottom, transparent 0, #000 42%);
+}

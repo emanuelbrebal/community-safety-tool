@@ -1,0 +1,32 @@
+name: Funcionalidade
+description: Proposta de funcionalidade ou melhoria
+labels: ["feature"]
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Qual problema isso resolve e para quem?
+    validations:
+      required: true
+  - type: textarea
+    id: fazer
+    attributes:
+      label: O que fazer
+      description: Lista curta e objetiva do que precisa ser entregue.
+    validations:
+      required: true
+  - type: textarea
+    id: pronto
+    attributes:
+      label: Critérios de pronto
+      description: Como saber que está pronto? Prefira itens testáveis.
+      placeholder: |
+        - [ ] Teste cobrindo o fluxo principal
+    validations:
+      required: true
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependências
+      description: Issues que precisam estar prontas antes (opcional).

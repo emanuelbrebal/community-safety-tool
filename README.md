@@ -1,83 +1,99 @@
-# 🛡️ ComunidadeAlerta
+# ComunidadeAlerta
 
-> Plataforma de Segurança Comunitária focada no monitoramento urbano colaborativo. Permite que moradores realizem denúncias anônimas e auditáveis, fortalecendo a rede de proteção local através da tecnologia.
+[![CI](https://github.com/emanuelbrebal/community-safety-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/emanuelbrebal/community-safety-tool/actions/workflows/ci.yml)
 
-### 💻 Sobre o Projeto
+Quadro de avisos digital para condomínios e comunidades. Moradores registram ocorrências (vazamento, lâmpada queimada, barulho, segurança) em um lugar organizado e fácil de achar, em vez de perdê-las no histórico de um grupo de WhatsApp. A publicação pode ser anônima.
 
-A insegurança em bairros residenciais muitas vezes é agravada pela falta de comunicação e pelo medo de represálias ao denunciar. O **ComunidadeAlerta** surgiu como um projeto universitário para resolver esse problema, criando um canal seguro e **totalmente anônimo** para registro de incidentes.
+> **Status: em reformulação.** O projeto nasceu como trabalho acadêmico e está sendo refeito como projeto de portfólio. O plano está nas [Milestones](https://github.com/emanuelbrebal/community-safety-tool/milestones) do repositório. Este README descreve só o que existe no código hoje.
 
-Diferente de grupos de WhatsApp desorganizados, a plataforma estrutura os dados, permitindo que líderes comunitários ou autoridades visualizem manchas criminais e incidentes recorrentes, transformando relatos individuais em inteligência de segurança.
+![Landing do ComunidadeAlerta](docs/screenshots/01-landing-desktop.png)
 
----
+## O que já funciona
 
-### 🛠 Tecnologias Utilizadas
+- Cadastro por código de convite da comunidade (nome, e-mail, senha e aceite dos termos) e login por e-mail e senha.
+- Painel de administrador por comunidade (administrador é um usuário com papel `admin` na comunidade), no mesmo login.
+- Landing pública em `/` (Blade, fora do Inertia); o quadro de avisos fica em `/feed`.
+- Anonimato garantido no servidor: o autor de uma publicação anônima não chega nas props do navegador do morador (só ao admin da comunidade).
+- Permissões por comunidade com Policies (`PublicationPolicy`, `UserPolicy`).
+- Publicação de ocorrência com título, mensagem, tipo de incidente, urgência, data e hora, endereço, imagem e opção de publicar de forma anônima.
+- Edição, desativação e reativação de publicações.
+- Marcação de publicação como resolvida ("contatar autoridades").
+- Listagem de usuários e banimento/desbanimento pelo administrador.
+- Edição de dados pessoais do usuário.
 
-O sistema foi construído sobre uma arquitetura robusta de Monólito Moderno (SPA):
+## O que ainda não existe
 
-- **Back-end:** PHP 8.2, Laravel 10 (foco em segurança e validação de dados).
-- **Front-end:** Vue.js 3, Inertia.js (SPA sem complexidade de API separada).
-- **UI Framework:** Bootstrap 5 (para interfaces rápidas e responsivas).
-- **Banco de Dados:** PostgreSQL.
-- **Outros:** Docker, Vite.
+Comentários, curtidas, histórico de status, notificações e qualquer mapa de ocorrências **não** estão implementados. O que está previsto (e em que ordem) fica nas Milestones, não neste README.
 
----
+## Stack
 
-### ✨ Funcionalidades (Use Cases)
+- PHP ^8.2 e Laravel ^12.0
+- Inertia.js (`inertia-laravel` ^2.0) com Vue ^3.5
+- Tailwind CSS ^4.1 e Bootstrap ^5.3
+- Vite ^6.3
+- Ziggy ^2.5 (rotas nomeadas no front)
+- PostgreSQL (as migrations e os testes assumem Postgres; o padrão em `config/database.php` ainda é SQLite)
+- Mídias em disco `media`: local em desenvolvimento, S3-compatível (R2) via `MEDIA_DISK=s3` (exige `league/flysystem-aws-s3-v3`, ainda não instalado)
+- Testes: PHPUnit; CI no GitHub Actions
 
-- [x] **Denúncia Anônima Segura:** O core do sistema. Permite registrar ocorrências (furto, atividade suspeita, iluminação pública falha) sem vincular dados sensíveis do usuário à visualização pública.
-- [x] **Feed de Incidentes:** Visualização em lista das ocorrências recentes para que a comunidade esteja ciente do que acontece ao redor.
-- [x] **Painel Administrativo Auditável:** Moderadores podem visualizar detalhes técnicos das denúncias para validação, mantendo o sigilo do denunciante.
-- [x] **Categorização de Ocorrências:** Filtros por tipo de incidente (Segurança, Infraestrutura, Emergência).
-- [x] **Cadastro completo de perfis de usuário:** Usuários devem se cadastrar e preencher um perfil de moradia, obrigatório para fazer parte ativa do sistema, concordando com termos da LGPD e servindo de auxílio para os agentes de segurança pública.
-- [x] **Rede social no estilo fórum**: Sistema tem o conjunto básico da rede social: Publicações, comentários e "likes" que aumentam o engajamento e, por consequência, a prioridade de resolução do incidente registrado.
-- [ ] **Chat em tempo real via WebSocket**: Estudando a possibilidade de implementação de WebSocket para a inclusão de notificações e um chat em tempo real para melhor comunicação.
-- [ ] **Notificações e e-mails**: Módulo de e-mails para notificar usuários e administradores sobre a movimentação das publicações (aprovada, publicada, resolvida).
+## Como rodar
 
----
-
-### 🧠 O que eu aprendi
-
-1. **Privacidade por Design:** O desafio de arquitetar um banco de dados que permita a auditoria da denúncia (para evitar spam/fake news) sem comprometer o anonimato real do usuário. E também garantir que cada usuário e administrador só interaja dentro da sua própria comunidade mapeada no sistema (comunidade esta que é selecionada no cadastro).
-2. **Integração Vue + Bootstrap:** Como utilizar componentes modernos do Vue dentro do grid system clássico do Bootstrap de forma eficiente.
-3. **SPA com Inertia:** Aprofundei o uso do Inertia.js para criar uma experiência de navegação fluida (sem reload) mantendo o routing no Laravel.
-
----
-
-### 🚀 Roadmap e Melhorias (Estudo de Viabilidade)
-
-O projeto tem um roadmap ambicioso para se tornar uma ferramenta de *Real-time Response*:
-
-- [ ] **Geolocalização (Google Maps API):** Plotar as denúncias em um mapa de calor (Heatmap) para identificar zonas de perigo.
-- [ ] **WebSockets (Laravel Reverb/Pusher):** Notificar moradores em tempo real quando uma ocorrência grave for registrada num raio de 1km.
-- [ ] **App Mobile:** Versão nativa para facilitar o envio de fotos e localização GPS precisa.
-- [ ] **Gerar relatórios no estilo BO:** O sistema deve gerar um relatório completo no estilo do boletim de ocorrência para que facilite as ações dos agentes de segurança pública.
- 
----
-
-### 📦 Como rodar o projeto
-
-Este projeto utiliza **Laravel** com **Docker** (Laravel Sail).
+Com Docker e [Laravel Sail](https://laravel.com/docs/sail) (PostgreSQL incluso):
 
 ```bash
-# 1. Clone o repositório
-$git clone [https://github.com/emanuelbrebal/comunidade-alerta.git$](https://github.com/emanuelbrebal/comunidade-alerta.git$) cd comunidade-alerta
+cp .env.example .env
+composer install && npm install
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate && ./vendor/bin/sail artisan migrate:fresh --seed
+```
 
-# 2. Instale as dependências
-$ composer install
-$ npm install
+Depois rode `./vendor/bin/sail npm run dev` e acesse `http://localhost`.
 
-# 3. Configure o ambiente
-$ cp .env.example .env
-# Configure as credenciais do banco no .env
+Sem Docker: aponte `DB_HOST=127.0.0.1` (e usuário/senha/banco) no `.env` para um PostgreSQL local, rode `php artisan key:generate`, `php artisan migrate:fresh --seed`, `npm run dev` e `php artisan serve`.
 
-# 4. Gere a chave da aplicação
-$ php artisan key:generate
+Observações:
 
-# 5. Suba o ambiente (Via Docker/Sail)
-$ ./vendor/bin/sail up -d
+- O `.env.example` usa `SESSION_DRIVER=file`, porque o projeto não tem migration da tabela `sessions`.
+- `npm run build` em clone limpo depende de `php artisan storage:link` e de imagens que hoje não estão versionadas (ex.: `storage/app/public/img/Logo Comunidade Alerta Login.png`); sem elas o build falha.
+- Os seeders criam contas de desenvolvimento com senha fraca (`admin1@email.com` e `user1@email.com`, senha `123`) e códigos de convite fixos (ex.: `VALE2026`); não use em produção.
 
-# 6. Execute as migrações
-$ ./vendor/bin/sail artisan migrate --seed
+## Testes
 
-# 7. Compile os assets (Bootstrap/Vue)
-$ npm run dev
+```bash
+php artisan test
+```
+
+Os testes usam PostgreSQL, configurado em `.env.testing` (`comunidade_alerta_test` em `127.0.0.1:5432`, usuário `postgres`); sobrescreva com variáveis de ambiente (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) se o seu banco for outro. O CI roda o build do front e a suíte completa com um serviço Postgres.
+
+## Modo demonstração
+
+Com `APP_DEMO=true` no `.env`, `php artisan db:seed` também cria a comunidade fictícia "Residencial Exemplo" (código de convite `DEMO2026`) com contas de morador e síndico e 12 publicações. As rotas `POST /demo/morador` e `POST /demo/sindico` entram nessas contas sem senha; com `APP_DEMO=false` elas retornam 404. `php artisan demo:reset` recria os dados e roda uma vez por dia no scheduler quando o modo demo está ligado. As contas demo não trocam senha nem e-mail.
+
+## Telas
+
+Capturas feitas localmente com `APP_DEMO=true`, dados fictícios da comunidade "Residencial Exemplo" (arquivos em [`docs/screenshots/`](docs/screenshots/)).
+
+| Tela | Desktop (1366 px) | Mobile (390 px) |
+| --- | --- | --- |
+| Landing | [desktop](docs/screenshots/01-landing-desktop.png) | [mobile](docs/screenshots/01-landing-mobile.png) |
+| Login | [desktop](docs/screenshots/02-login-desktop.png) | [mobile](docs/screenshots/02-login-mobile.png) |
+| Cadastro por convite | [desktop](docs/screenshots/03-cadastro-convite-desktop.png) | [mobile](docs/screenshots/03-cadastro-convite-mobile.png) |
+| Quadro de avisos (morador) | [desktop](docs/screenshots/04-quadro-morador-desktop.png) | [mobile](docs/screenshots/04-quadro-morador-mobile.png) |
+| Nova publicação | [desktop](docs/screenshots/05-nova-publicacao-desktop.png) | [mobile](docs/screenshots/05-nova-publicacao-mobile.png) |
+| Quadro de avisos (síndico) | [desktop](docs/screenshots/06-quadro-sindico-desktop.png) | [mobile](docs/screenshots/06-quadro-sindico-mobile.png) |
+| Membros (admin) | [desktop](docs/screenshots/07-admin-membros-desktop.png) | [mobile](docs/screenshots/07-admin-membros-mobile.png) |
+
+Limitações conhecidas visíveis nas capturas: o logo da tela de login é um placeholder (o arquivo original não está versionado), as telas de login e cadastro ainda não são responsivas no celular e a lista de membros mostra fotos de perfil quebradas para os usuários da demo.
+
+## Diagramas
+
+- [Diagrama do banco de dados](docs/diagramas/banco-de-dados.md)
+- [Diagramas de atividades: entrada no sistema e publicação com moderação](docs/diagramas/fluxo-de-atividades.md)
+
+## Contribuindo
+
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (disponível após o merge da issue F0-02) para o padrão de commits e branches.
+
+## Licença
+
+Não há arquivo de licença no repositório (o `composer.json` herda "MIT" do esqueleto do Laravel; a licença do projeto ainda precisa ser decidida).
