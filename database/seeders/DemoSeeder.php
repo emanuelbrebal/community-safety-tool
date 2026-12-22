@@ -27,9 +27,12 @@ class DemoSeeder extends Seeder
             $this->call([UrgencySeeder::class, IncidentSeeder::class]);
         }
 
+        // Fora do desenvolvimento o convite é aleatório: ninguém se cadastra na comunidade demo.
+        $convite = app()->environment('local', 'testing') ? self::INVITE_CODE : Str::random(16);
+
         $community = Community::updateOrCreate(
             ['community' => self::COMMUNITY],
-            ['active' => true, 'invite_code' => self::INVITE_CODE]
+            ['active' => true, 'invite_code' => $convite]
         );
 
         $morador = $this->conta(self::EMAIL_MORADOR, 'Marina', 'Moradora', $community, 'morador');
