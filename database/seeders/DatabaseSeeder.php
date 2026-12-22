@@ -12,16 +12,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(ReferenceSeeder::class);
 
-        $this->call([
-            CommunitySeeder::class,
-            SectionTitleSeeder::class,
-            HousingProfileQuestionsSeeder::class,
-            AdminSeeder::class,
-            UserSeeder::class,
-            UrgencySeeder::class,
-            IncidentSeeder::class,
-        ]);
+        // Contas e convites previsíveis: só em desenvolvimento e testes.
+        if (app()->environment('local', 'testing')) {
+            $this->call([
+                CommunitySeeder::class,
+                AdminSeeder::class,
+                UserSeeder::class,
+            ]);
+        }
 
         if (config('app.demo')) {
             $this->call(DemoSeeder::class);
