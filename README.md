@@ -29,7 +29,7 @@ Comentários, curtidas, histórico de status, notificações e qualquer mapa de 
 
 - PHP ^8.2 e Laravel ^12.0
 - Inertia.js (`inertia-laravel` ^2.0) com Vue ^3.5
-- Tailwind CSS ^4.1 e Bootstrap ^5.3
+- Tailwind CSS ^4.1 e componentes sobre reka-ui
 - Vite ^6.3
 - Ziggy ^2.5 (rotas nomeadas no front)
 - PostgreSQL (as migrations e os testes assumem Postgres; o padrão em `config/database.php` ainda é SQLite)
@@ -53,9 +53,8 @@ Sem Docker: aponte `DB_HOST=127.0.0.1` (e usuário/senha/banco) no `.env` para u
 
 Observações:
 
-- O `.env.example` usa `SESSION_DRIVER=file`, porque o projeto não tem migration da tabela `sessions`.
-- `npm run build` em clone limpo depende de `php artisan storage:link` e de imagens que hoje não estão versionadas (ex.: `storage/app/public/img/Logo Comunidade Alerta Login.png`); sem elas o build falha.
-- Os seeders criam contas de desenvolvimento com senha fraca (`admin1@email.com` e `user1@email.com`, senha `123`) e códigos de convite fixos (ex.: `VALE2026`); não use em produção.
+- Use `SESSION_DRIVER=file`: o projeto não tem migration da tabela `sessions`.
+- As contas de desenvolvimento (`admin1@email.com` e `user1@email.com`, senha `123`) e o convite `VALE2026` só são criados em `local` e `testing`. Em produção o seed cria apenas os dados de referência e, com `APP_DEMO=true`, a demonstração.
 
 ## Testes
 
@@ -67,7 +66,11 @@ Os testes usam PostgreSQL, configurado em `.env.testing` (`comunidade_alerta_tes
 
 ## Modo demonstração
 
-Com `APP_DEMO=true` no `.env`, `php artisan db:seed` também cria a comunidade fictícia "Residencial Exemplo" (código de convite `DEMO2026`) com contas de morador e síndico e 12 publicações. As rotas `POST /demo/morador` e `POST /demo/sindico` entram nessas contas sem senha; com `APP_DEMO=false` elas retornam 404. `php artisan demo:reset` recria os dados e roda uma vez por dia no scheduler quando o modo demo está ligado. As contas demo não trocam senha nem e-mail.
+Com `APP_DEMO=true`, `php artisan db:seed` também cria a comunidade fictícia "Residencial Exemplo" (convite `DEMO2026` em desenvolvimento, aleatório em produção) com contas de morador e síndico e 12 publicações. As rotas `POST /demo/morador` e `POST /demo/sindico` entram nessas contas sem senha; com `APP_DEMO=false` elas retornam 404. `php artisan demo:reset` recria os dados e roda uma vez por dia no scheduler quando o modo demo está ligado. As contas demo não trocam senha nem e-mail nem podem ser banidas, e a demonstração não aceita cadastro nem envio de imagem.
+
+## Deploy
+
+O guia para publicar a demonstração (Render + Neon) está em [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Telas
 
