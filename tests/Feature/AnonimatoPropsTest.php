@@ -82,6 +82,8 @@ class AnonimatoPropsTest extends TestCase
             'active' => true,
             'solved' => false,
             'community_id' => $this->comunidade->id,
+            'status' => Publication::APPROVED,
+            'approved_at' => now(),
         ]);
 
         PublicationAddress::create([

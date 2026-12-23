@@ -62,7 +62,7 @@ const item =
                 <DropdownMenuItem :class="item" @select="edit">
                     <Pencil class="size-4" aria-hidden="true" /> Editar aviso
                 </DropdownMenuItem>
-                <DropdownMenuItem v-if="moderator && !publication.solved" :class="item" @select="authoritiesOpen = true">
+                <DropdownMenuItem v-if="moderator && !publication.solved && publication.status === 'aprovado'" :class="item" @select="authoritiesOpen = true">
                     <Siren class="size-4" aria-hidden="true" /> Acionar autoridades
                 </DropdownMenuItem>
                 <DropdownMenuItem v-if="publication.active" :class="item" @select="post('deactivatePublication')">

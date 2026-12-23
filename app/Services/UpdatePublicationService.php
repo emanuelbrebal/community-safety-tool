@@ -34,6 +34,12 @@ class UpdatePublicationService
 
         $this->updatePublicationMedia($request, $publication);
 
+        // Texto novo de morador volta para votação; edição do admin mantém o que já está aprovado.
+        $byAdmin = $request->user()->isAdminOf((int) $publication->community_id);
+        if (! $byAdmin || $publication->status !== Publication::APPROVED) {
+            app(VotingService::class)->restart($publication);
+        }
+
         return $publication;
     }
 

@@ -2,6 +2,9 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Publication;
+use App\Models\User;
+use App\Services\VotingService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +35,9 @@ class PublicationResource extends JsonResource
             'anonymous' => (bool) $this->anonymous,
             'active' => (bool) $this->active,
             'solved' => (bool) $this->solved,
+            'status' => $this->resource->isExpired() ? 'expirado' : $this->status,
+            // Só o placar: quem votou nunca sai do servidor.
+            'voting' => $this->status === Publication::APPROVED ? null : $this->voting($viewer),
             'incident_date' => $this->incident_date,
             'incident_time' => $this->incident_time,
             'created_at' => $this->created_at,
@@ -61,6 +67,22 @@ class PublicationResource extends JsonResource
                 'number' => $this->address->number,
                 'complement' => $this->address->complement,
             ] : null),
+        ];
+    }
+
+    private function voting(?User $viewer): array
+    {
+        $tally = app(VotingService::class)->tally($this->resource);
+
+        return [
+            'approvals' => $tally['approvals'],
+            'needed' => $tally['needed'],
+            'eligible' => $tally['eligible'],
+            'ends_at' => $this->resource->votingEndsAt(),
+            'has_voted' => $viewer !== null && $this->resource->approvals()->where('user_id', $viewer->id)->exists(),
+            'can_vote' => $viewer !== null && $viewer->can('vote', $this->resource),
+            'can_approve' => $viewer !== null && $viewer->can('approve', $this->resource),
+            'can_reject' => $viewer !== null && $viewer->can('reject', $this->resource),
         ];
     }
 }

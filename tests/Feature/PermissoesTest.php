@@ -44,6 +44,8 @@ class PermissoesTest extends TestCase
             'incident_id' => $incidenteId, 'urgency_id' => $urgenciaId,
             'incident_date' => '2026-01-01', 'incident_time' => '10:00:00',
             'anonymous' => false, 'active' => true, 'solved' => false, 'community_id' => $this->a->id,
+            'status' => Publication::APPROVED,
+            'approved_at' => now(),
         ]);
     }
 

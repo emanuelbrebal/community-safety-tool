@@ -88,5 +88,7 @@ const when = computed(() => incidentWhen(p.value.incident_date, p.value.incident
                 class="aspect-video w-full rounded-2xl border-2 border-line object-cover"
             />
         </div>
+
+        <slot name="footer" />
     </article>
 </template>

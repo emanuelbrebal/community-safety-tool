@@ -5,6 +5,7 @@ import { ArrowRight, Check, Inbox, Plus, TriangleAlert } from 'lucide-vue-next';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Button from '@/components/ui/Button.vue';
 import PublicationCard from '@/components/app/PublicationCard.vue';
+import VotingList from '@/components/app/VotingList.vue';
 import { FILTERS, countBy } from '@/components/app/feedFilters';
 import { urgencyLevel } from '@/components/app/urgency';
 
@@ -15,6 +16,7 @@ const props = defineProps({
     admin_community_id: Number,
     publications: { type: Array, default: () => [] },
     community: String,
+    unpublished: { type: Array, default: () => [] },
 });
 
 const createHref = route('redirectCreatePublication');
@@ -107,6 +109,8 @@ const pressed = (key) => (filter.value === key ? 'outline-3 outline-offset-2 out
             <span class="display text-5xl leading-none tabular-nums">{{ publications.length }}</span>
         </button>
     </section>
+
+    <VotingList :publications="unpublished" moderator />
 
     <section aria-labelledby="fila" class="flex flex-col gap-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2">

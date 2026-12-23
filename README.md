@@ -18,6 +18,7 @@ Quadro de avisos digital para condomínios e comunidades. Moradores registram oc
 - Publicação de ocorrência com título, mensagem, tipo de incidente, urgência, data e hora, endereço, imagem e opção de publicar de forma anônima.
 - Edição, desativação e reativação de publicações.
 - Marcação de publicação como resolvida ("contatar autoridades").
+- Votação: o aviso de um morador só entra no quadro quando o administrador aprova ou quando mais da metade dos moradores ativos (acesso nos últimos 30 dias; o autor não conta) aprova. O administrador pode rejeitar; sem aprovação, o aviso expira em 7 dias; editar volta para votação. Avisos do administrador entram direto.
 - Listagem de usuários e banimento/desbanimento pelo administrador.
 - Edição de dados pessoais do usuário.
 

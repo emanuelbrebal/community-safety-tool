@@ -31,7 +31,32 @@ class PublicationPolicy
     /** Marcar como resolvida / acionar autoridades: moderação da comunidade. */
     public function changeStatus(User $user, Publication $publication): bool
     {
-        return $user->isAdminOf((int) $publication->community_id);
+        return $publication->status === Publication::APPROVED
+            && $user->isAdminOf((int) $publication->community_id);
+    }
+
+    /** Voto de morador: nunca no próprio aviso. O admin aprova direto, não vota. */
+    public function vote(User $user, Publication $publication): bool
+    {
+        return (int) $publication->user_id !== $user->id
+            && $publication->isOpenForVoting()
+            && $user->communities()
+                ->where('communities.id', $publication->community_id)
+                ->wherePivot('role', 'morador')
+                ->exists();
+    }
+
+    public function approve(User $user, Publication $publication): bool
+    {
+        return $publication->active
+            && $publication->status !== Publication::APPROVED
+            && $user->isAdminOf((int) $publication->community_id);
+    }
+
+    public function reject(User $user, Publication $publication): bool
+    {
+        return $publication->status === Publication::VOTING
+            && $user->isAdminOf((int) $publication->community_id);
     }
 
     private function ownerOrCommunityAdmin(User $user, Publication $publication): bool

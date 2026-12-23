@@ -61,6 +61,9 @@ class RedirectController extends Controller
         $data = [
             'community' => $community?->community,
             'publications' => PublicationResource::collection($publications)->resolve(),
+            'unpublished' => $community
+                ? PublicationResource::collection($this->publicationService->getUnpublished($community->id, $user))->resolve()
+                : [],
         ];
 
         if ($community && $user->isAdminOf($community)) {
