@@ -43,7 +43,7 @@ class VotacaoTest extends TestCase
             'password' => 'senha-forte-123',
             'profile_picture' => 'img/foto.png',
         ]);
-        $user->forceFill($extra + ['last_seen_at' => now()])->save();
+        $user->forceFill($extra)->save();
         $user->communities()->attach(($comunidade ?? $this->comunidade)->id, ['role' => $papel]);
 
         return $user;
@@ -112,33 +112,30 @@ class VotacaoTest extends TestCase
         $this->assertSame(Publication::APPROVED, $aviso->refresh()->status);
     }
 
-    public function test_quatro_de_sete_publica_e_tres_nao(): void
+    public function test_tres_aprovacoes_publicam_e_duas_nao(): void
     {
-        $moradores = $this->moradores(7);
+        $moradores = $this->moradores(10);
         $aviso = $this->aviso();
 
-        foreach (array_slice($moradores, 0, 3) as $m) {
-            $this->votar($m, $aviso)->assertRedirect();
-        }
+        $this->votar($moradores[0], $aviso)->assertRedirect();
+        $this->votar($moradores[1], $aviso);
         $this->assertSame(Publication::VOTING, $aviso->refresh()->status);
 
-        $this->votar($moradores[3], $aviso);
+        $this->votar($moradores[2], $aviso);
         $this->assertSame(Publication::APPROVED, $aviso->refresh()->status);
         $this->assertNotNull($aviso->approved_at);
     }
 
-    public function test_metade_exata_nao_basta(): void
+    public function test_com_menos_de_tres_moradores_depende_do_sindico(): void
     {
-        $moradores = $this->moradores(8);
+        $moradores = $this->moradores(2);
         $aviso = $this->aviso();
 
-        foreach (array_slice($moradores, 0, 4) as $m) {
+        foreach ($moradores as $m) {
             $this->votar($m, $aviso);
         }
-        $this->assertSame(Publication::VOTING, $aviso->refresh()->status);
 
-        $this->votar($moradores[4], $aviso);
-        $this->assertSame(Publication::APPROVED, $aviso->refresh()->status);
+        $this->assertSame(Publication::VOTING, $aviso->refresh()->status);
     }
 
     public function test_voto_repetido_conta_uma_vez(): void
@@ -170,23 +167,18 @@ class VotacaoTest extends TestCase
         $this->assertSame(0, $aviso->approvals()->count());
     }
 
-    public function test_banidos_e_sumidos_nao_entram_na_conta(): void
+    public function test_voto_de_quem_foi_banido_deixa_de_valer(): void
     {
-        [$a, $b] = $this->moradores(2);
-        $this->conta('morador', null, ['active' => false]);
-        $this->conta('morador', null, ['last_seen_at' => now()->subDays(31)]);
+        [$a, $b, $c] = $this->moradores(3);
         $aviso = $this->aviso();
 
-        $this->assertSame(['approvals' => 0, 'needed' => 2, 'eligible' => 2], app(VotingService::class)->tally($aviso));
-    }
+        $this->votar($a, $aviso);
+        $this->votar($b, $aviso);
+        $a->forceFill(['active' => false])->save();
+        $this->votar($c, $aviso);
 
-    public function test_acesso_registra_o_ultimo_acesso(): void
-    {
-        $sumido = $this->conta('morador', null, ['last_seen_at' => now()->subDays(40)]);
-
-        $this->actingAs($sumido)->get('/feed')->assertOk();
-
-        $this->assertTrue($sumido->refresh()->last_seen_at->gt(now()->subMinute()));
+        $this->assertSame(Publication::VOTING, $aviso->refresh()->status);
+        $this->assertSame(['approvals' => 2, 'needed' => 3, 'eligible' => 2], app(VotingService::class)->tally($aviso));
     }
 
     public function test_admin_rejeita_e_morador_nao(): void

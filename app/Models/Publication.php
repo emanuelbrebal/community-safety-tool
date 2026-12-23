@@ -20,8 +20,8 @@ class Publication extends Model
     /** Dias que um aviso fica em votação antes de expirar. */
     public const VOTING_DAYS = 7;
 
-    /** Acesso nos últimos N dias conta o morador como ativo. */
-    public const ACTIVE_DAYS = 30;
+    /** Aprovações de moradores que publicam o aviso sem o síndico. */
+    public const APPROVALS_NEEDED = 3;
 
     protected $fillable = [
         'title',

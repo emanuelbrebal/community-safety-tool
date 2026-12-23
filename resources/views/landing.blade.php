@@ -159,7 +159,7 @@
             </li>
             <li class="flex flex-col gap-4">
                 <p class="flex items-baseline gap-3"><span class="display text-5xl text-brand" aria-hidden="true">2</span><span class="display text-2xl">Os vizinhos aprovam</span></p>
-                <p class="max-w-[38ch]">O aviso entra no quadro quando o síndico aprova ou quando mais da metade dos moradores ativos aprova. Ninguém precisa esperar um síndico ausente.</p>
+                <p class="max-w-[38ch]">O aviso entra no quadro quando o síndico aprova ou quando 3 moradores aprovam. Ninguém precisa esperar um síndico ausente.</p>
                 <x-landing.aviso titulo="Portão da garagem não fecha" quando="há 2 horas" tipo="Atividade suspeita" :urgencia="3" />
             </li>
             <li class="flex flex-col gap-4">
