@@ -90,7 +90,8 @@ class ModoDemoTest extends TestCase
         $this->ligarDemo();
 
         $comunidade = Community::where('community', 'Residencial Exemplo')->firstOrFail();
-        $this->assertSame(12, Publication::where('community_id', $comunidade->id)->count());
+        $this->assertSame(12, Publication::where('community_id', $comunidade->id)->where('status', Publication::APPROVED)->count());
+        $this->assertSame(2, Publication::where('community_id', $comunidade->id)->where('status', Publication::VOTING)->count());
         $this->assertGreaterThanOrEqual(3, Publication::where('community_id', $comunidade->id)->where('anonymous', true)->count());
         $this->assertTrue(User::where('email', DemoSeeder::EMAIL_SINDICO)->first()->isAdminOf($comunidade));
         $this->assertTrue(User::where('email', DemoSeeder::EMAIL_MORADOR)->first()->is_demo);
@@ -133,11 +134,11 @@ class ModoDemoTest extends TestCase
             DB::table('publication_address')->where('publication_id', $p->id)->delete();
             $p->delete();
         });
-        $this->assertSame(7, Publication::where('community_id', $comunidade->id)->count());
+        $this->assertSame(9, Publication::where('community_id', $comunidade->id)->count());
 
         $this->artisan('demo:reset')->assertSuccessful();
 
-        $this->assertSame(12, Publication::where('community_id', $comunidade->id)->count());
+        $this->assertSame(14, Publication::where('community_id', $comunidade->id)->count());
         $this->assertSame(1, Community::where('community', 'Residencial Exemplo')->count());
         $this->assertSame(5, User::where('is_demo', true)->count());
     }

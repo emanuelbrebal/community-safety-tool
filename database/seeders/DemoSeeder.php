@@ -63,7 +63,15 @@ class DemoSeeder extends Seeder
                 'active' => true,
                 'solved' => $p['resolvida'] ?? false,
                 'community_id' => $community->id,
+                // Dois avisos ficam em votação; o primeiro já tem um voto.
+                'status' => isset($p['votos']) ? Publication::VOTING : Publication::APPROVED,
+                'voting_started_at' => $quando,
+                'approved_at' => isset($p['votos']) ? null : $quando,
             ]);
+
+            foreach (array_slice($vizinhos, 1, $p['votos'] ?? 0) as $vizinho) {
+                $publicacao->approvals()->create(['user_id' => $vizinho->id]);
+            }
 
             $publicacao->forceFill(['created_at' => $quando, 'updated_at' => $quando])->save();
 
@@ -91,6 +99,7 @@ class DemoSeeder extends Seeder
         }
         $user->terms_accepted_at ??= now();
         $user->is_demo = true;
+        $user->forceFill(['last_seen_at' => now()]);
         $user->save();
 
         $user->communities()->syncWithoutDetaching([$community->id => ['role' => $papel]]);
@@ -115,6 +124,8 @@ class DemoSeeder extends Seeder
     private function publicacoes(): array
     {
         return [
+            ['titulo' => 'Portão da garagem não está fechando', 'mensagem' => 'O portão da garagem para no meio e fica aberto. Aconteceu duas vezes hoje.', 'incidente' => 'Atividade suspeita', 'urgencia' => 2, 'autor' => 1, 'anonima' => false, 'dias' => 0, 'local' => 'Entrada da garagem', 'votos' => 1],
+            ['titulo' => 'Infiltração na parede da escada', 'mensagem' => 'A parede da escada do bloco B está úmida e a tinta começou a soltar.', 'incidente' => 'Alagamento', 'urgencia' => 1, 'autor' => 3, 'anonima' => true, 'dias' => 0, 'local' => 'Escada do bloco B', 'votos' => 0],
             ['titulo' => 'Vazamento na garagem do bloco B', 'mensagem' => 'Há água escorrendo do teto da garagem, perto da vaga 14. Já formou uma poça grande e o chão está escorregadio. Parece vir do apartamento de cima.', 'incidente' => 'Alagamento', 'urgencia' => 3, 'autor' => 1, 'anonima' => false, 'dias' => 1, 'local' => 'Garagem térrea, bloco B', 'ref' => 'perto da vaga 14'],
             ['titulo' => 'Lâmpada queimada no corredor do 3º andar', 'mensagem' => 'A lâmpada do corredor do terceiro andar do bloco A queimou há uma semana. À noite fica bem escuro perto da escada.', 'incidente' => 'Falta de iluminação pública', 'autor' => 0, 'anonima' => false, 'dias' => 2, 'local' => 'Corredor do 3º andar, bloco A'],
             ['titulo' => 'Barulho de festa depois da meia-noite', 'mensagem' => 'Som alto vindo do salão de festas até as 2h da manhã de sábado. Crianças e idosos do prédio não conseguiram dormir.', 'incidente' => 'Perturbação do sossego', 'autor' => 2, 'anonima' => true, 'dias' => 3, 'local' => 'Salão de festas'],

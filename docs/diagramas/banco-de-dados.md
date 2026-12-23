@@ -139,3 +139,9 @@ erDiagram
 - **publications** é o aviso do quadro. Ele aponta para a comunidade, o tipo de incidente, a urgência e o autor. A coluna `anonymous` esconde o autor para os moradores, mas a moderação continua vendo.
 - **publication_address** e **publication_media** guardam o local e a foto do aviso.
 - **housing_profiles_questions**, **section_title** e **housing_profile_answers** formam o questionário de perfil da moradia, respondido por endereço.
+
+## Votação dos avisos (dezembro/2026)
+
+- `publications`: `status` (`em_votacao`, `aprovado`, `rejeitado`), `voting_started_at`, `approved_at`. "Expirado" é calculado: em votação há 7 dias ou mais.
+- `publication_approvals`: um voto por morador e aviso.
+- `users.last_seen_at`: define o morador ativo (acesso nos últimos 30 dias).

@@ -32,7 +32,13 @@ class PublicationService
 
         $community_id = $this->userService->getUserCommunityID($user_id);
 
+        // Aviso do próprio admin já nasce aprovado; o de morador vai para votação.
+        $byAdmin = Auth::user()->isAdminOf((int) $community_id);
+
         $publication = Publication::create([
+            'status' => $byAdmin ? Publication::APPROVED : Publication::VOTING,
+            'voting_started_at' => now(),
+            'approved_at' => $byAdmin ? now() : null,
             'title' => $request->title,
             'user_id' => $user_id,
             'message' => $request->message,
@@ -113,9 +119,29 @@ class PublicationService
         return Publication::with('user:id,first_name,surname,profile_picture', 'incident', 'urgency', 'media', 'address', 'community')
             ->where('community_id', $community_id)
             ->where('active', true)
-            ->where('created_at', '>=', Carbon::now()->subMonth())
+            ->where('status', Publication::APPROVED)
+            ->where('approved_at', '>=', Carbon::now()->subMonth())
             ->orderBy('urgency_id', 'desc')
             ->orderBy('created_at', 'asc')
+            ->get();
+    }
+
+    /** Fora do quadro: o morador vê os abertos e os próprios; o admin vê todos. */
+    public function getUnpublished(int $community_id, User $viewer)
+    {
+        $isAdmin = $viewer->isAdminOf($community_id);
+        $open = Carbon::now()->subDays(Publication::VOTING_DAYS);
+
+        return Publication::with('user:id,first_name,surname,profile_picture', 'incident', 'urgency', 'media', 'address', 'community')
+            ->where('community_id', $community_id)
+            ->where('active', true)
+            ->where('status', '!=', Publication::APPROVED)
+            ->where('voting_started_at', '>=', Carbon::now()->subMonth())
+            ->when(! $isAdmin, fn ($q) => $q->where(fn ($w) => $w
+                ->where('user_id', $viewer->id)
+                ->orWhere(fn ($o) => $o->where('status', Publication::VOTING)->where('voting_started_at', '>', $open))))
+            ->orderBy('urgency_id', 'desc')
+            ->orderBy('voting_started_at', 'asc')
             ->get();
     }
 

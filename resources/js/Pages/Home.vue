@@ -5,6 +5,7 @@ import { Plus, Inbox } from 'lucide-vue-next';
 import MainLayout from '@/Layouts/MainLayout.vue';
 import Button from '@/components/ui/Button.vue';
 import PublicationCard from '@/components/app/PublicationCard.vue';
+import VotingList from '@/components/app/VotingList.vue';
 import FeedFilters from '@/components/app/FeedFilters.vue';
 import { FILTERS, countBy } from '@/components/app/feedFilters';
 
@@ -15,6 +16,7 @@ const props = defineProps({
     user_id: Number,
     publications: { type: Array, default: () => [] },
     community: String,
+    unpublished: { type: Array, default: () => [] },
 });
 
 const createHref = route('redirectCreatePublication');
@@ -37,6 +39,8 @@ const visible = computed(() =>
         </div>
         <Button :href="createHref" size="lg"><Plus aria-hidden="true" /> Nova publicação</Button>
     </header>
+
+    <VotingList :publications="unpublished" />
 
     <FeedFilters v-if="publications.length" v-model="filter" :options="options" />
 

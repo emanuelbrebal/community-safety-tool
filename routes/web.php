@@ -8,6 +8,7 @@ use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VotingController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/contact-authorities/{publication}', 'contactAuthorities')->can('changeStatus', 'publication')->name('contactAuthorities');
         Route::post('/deactivate-publication/{publication}', 'deactivatePublication')->can('deactivate', 'publication')->name('deactivatePublication');
         Route::post('/reactivate-publication/{publication}', 'reactivatePublication')->can('reactivate', 'publication')->name('reactivatePublication');
+    });
+
+    // Votação dos avisos
+    Route::controller(VotingController::class)->group(function () {
+        Route::post('/publication/{publication}/vote', 'vote')->can('vote', 'publication')->name('votePublication');
+        Route::post('/publication/{publication}/approve', 'approve')->can('approve', 'publication')->name('approvePublication');
+        Route::post('/publication/{publication}/reject', 'reject')->can('reject', 'publication')->name('rejectPublication');
     });
 
     // Usuários: o próprio ou admin da comunidade (UserPolicy)

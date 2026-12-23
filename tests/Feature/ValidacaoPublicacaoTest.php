@@ -196,7 +196,7 @@ class ValidacaoPublicacaoTest extends TestCase
         Storage::disk('media')->assertExists($path);
 
         $this->actingAs($this->morador)->get('/feed')->assertInertia(function ($page) use ($path) {
-            $media = $page->toArray()['props']['publications'][0]['media'][0];
+            $media = $page->toArray()['props']['unpublished'][0]['media'][0];
             $this->assertSame(Storage::disk('media')->url($path), $media['url']);
         });
     }

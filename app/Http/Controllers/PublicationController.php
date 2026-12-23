@@ -32,7 +32,9 @@ class PublicationController extends Controller
             DB::beginTransaction();
             $publication = $this->publicationService->createPublication($request);
             DB::commit();
-            return redirect()->route('redirectHome')->with('success', 'Publicação criada com sucesso!');
+            return redirect()->route('redirectHome')->with('success', $publication->status === Publication::APPROVED
+                ? 'Publicação criada com sucesso!'
+                : 'Aviso enviado. Ele entra no quadro depois de aprovado.');
         } catch (\Exception $e) {
             DB::rollBack();
             report($e);

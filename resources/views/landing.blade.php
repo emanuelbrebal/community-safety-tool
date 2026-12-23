@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Avisa Aí — o aviso do condomínio que não some no grupo</title>
-    <meta name="description" content="Quadro de avisos para o seu prédio ou bairro. Quem vê um problema publica, a comunidade acompanha e o síndico mostra o andamento.">
+    <meta name="description" content="Quadro de avisos para o seu prédio ou bairro. Quem vê um problema publica, os vizinhos aprovam e o síndico mostra o andamento.">
     <link rel="canonical" href="{{ url('/') }}">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
@@ -73,7 +73,7 @@
     <section class="{{ $wrap }} grid items-center gap-12 pt-14 pb-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:pt-20 lg:pb-28" aria-labelledby="titulo-hero">
         <div class="flex flex-col gap-6">
             <h1 id="titulo-hero" class="display text-[clamp(2.9rem,6.6vw,5.4rem)] leading-[0.95]">O aviso do condomínio que não some no grupo.</h1>
-            <p class="max-w-[44ch] text-lg">Um quadro de avisos para o seu prédio ou bairro. Quem vê um problema publica, os vizinhos acompanham e o síndico marca quando resolveu.</p>
+            <p class="max-w-[44ch] text-lg">Um quadro de avisos para o seu prédio ou bairro. Quem vê um problema publica, os vizinhos aprovam e o síndico marca quando resolveu.</p>
             <div class="flex flex-wrap gap-3">
                 @if ($demo)
                     <form method="POST" action="{{ route('demoLogin', 'morador') }}">
@@ -158,8 +158,8 @@
                 </div>
             </li>
             <li class="flex flex-col gap-4">
-                <p class="flex items-baseline gap-3"><span class="display text-5xl text-brand" aria-hidden="true">2</span><span class="display text-2xl">Fica no quadro</span></p>
-                <p class="max-w-[38ch]">Os vizinhos veem o aviso na hora e filtram o que está aberto ou é urgente. Nada se perde entre mensagens.</p>
+                <p class="flex items-baseline gap-3"><span class="display text-5xl text-brand" aria-hidden="true">2</span><span class="display text-2xl">Os vizinhos aprovam</span></p>
+                <p class="max-w-[38ch]">O aviso entra no quadro quando o síndico aprova ou quando mais da metade dos moradores ativos aprova. Ninguém precisa esperar um síndico ausente.</p>
                 <x-landing.aviso titulo="Portão da garagem não fecha" quando="há 2 horas" tipo="Atividade suspeita" :urgencia="3" />
             </li>
             <li class="flex flex-col gap-4">
@@ -235,7 +235,7 @@
             </div>
             <figure class="flex flex-col gap-3">
                 <img class="w-full rounded-card border-2 border-line" src="{{ asset('img/feed-demo.webp') }}" width="1280" height="800" loading="lazy" decoding="async"
-                     alt="Quadro de avisos da comunidade Residencial Exemplo, com filtros por estado e avisos ordenados por urgência, um deles anônimo com a máscara no lugar do nome.">
+                     alt="Quadro de avisos da comunidade Residencial Exemplo, com dois avisos em votação, um deles anônimo, e os filtros por estado abaixo.">
                 <figcaption class="text-sm text-muted">O quadro do morador na conta de demonstração, com dados fictícios.</figcaption>
             </figure>
         </div>
