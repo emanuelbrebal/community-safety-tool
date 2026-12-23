@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#EEF0F6">
     @routes
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <title inertia>ComunidadeAlerta</title>
+    <title inertia>Avisa Aí</title>
     @inertiaHead
 </head>
 <body class="font-sans antialiased">

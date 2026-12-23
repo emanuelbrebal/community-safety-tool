@@ -5,7 +5,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 
 
 createInertiaApp({
-    title: (title) => (title ? `${title} · ComunidadeAlerta` : 'ComunidadeAlerta'),
+    title: (title) => (title ? `${title} · Avisa Aí` : 'Avisa Aí'),
     resolve: name => resolvePageComponent(`./Pages/${name}.vue`, import.meta.glob('./Pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
         createApp({ render: () => h(App, props) })

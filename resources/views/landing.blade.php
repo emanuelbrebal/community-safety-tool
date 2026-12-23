@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ComunidadeAlerta — o aviso do condomínio que não some no grupo</title>
+    <title>Avisa Aí — o aviso do condomínio que não some no grupo</title>
     <meta name="description" content="Quadro de avisos para o seu prédio ou bairro. Quem vê um problema publica, a comunidade acompanha e o síndico mostra o andamento.">
     <link rel="canonical" href="{{ url('/') }}">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
@@ -12,20 +12,20 @@
 
     <meta property="og:type" content="website">
     <meta property="og:locale" content="pt_BR">
-    <meta property="og:site_name" content="ComunidadeAlerta">
-    <meta property="og:title" content="ComunidadeAlerta — o aviso do condomínio que não some no grupo">
+    <meta property="og:site_name" content="Avisa Aí">
+    <meta property="og:title" content="Avisa Aí — o aviso do condomínio que não some no grupo">
     <meta property="og:description" content="Quadro de avisos para o seu prédio ou bairro, com anonimato de verdade e acompanhamento até a resolução.">
     <meta property="og:url" content="{{ url('/') }}">
     <meta property="og:image" content="{{ asset('og.png') }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="ComunidadeAlerta: o aviso do condomínio que não some no grupo, ao lado de avisos presos num quadro">
+    <meta property="og:image:alt" content="Avisa Aí: o aviso do condomínio que não some no grupo, ao lado de avisos presos num quadro">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="ComunidadeAlerta — o aviso do condomínio que não some no grupo">
+    <meta name="twitter:title" content="Avisa Aí — o aviso do condomínio que não some no grupo">
     <meta name="twitter:description" content="Quadro de avisos para o seu prédio ou bairro, com anonimato de verdade e acompanhamento até a resolução.">
     <meta name="twitter:image" content="{{ asset('og.png') }}">
-    <meta name="twitter:image:alt" content="ComunidadeAlerta: o aviso do condomínio que não some no grupo, ao lado de avisos presos num quadro">
+    <meta name="twitter:image:alt" content="Avisa Aí: o aviso do condomínio que não some no grupo, ao lado de avisos presos num quadro">
     @vite(['resources/css/landing.css', 'resources/js/landing.js'])
 </head>
 <body class="dotted-canvas">
@@ -44,7 +44,7 @@
     <nav class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 rounded-[28px] border-2 border-line bg-surface/95 py-2 pr-2 pl-4 backdrop-blur" aria-label="Principal">
         <a class="flex items-center gap-2 text-ink no-underline" href="{{ url('/') }}">
             <svg viewBox="0 0 24 24" class="size-6 text-alert" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/></svg>
-            <span class="display text-xl" translate="no">ComunidadeAlerta</span>
+            <span class="display text-xl" translate="no">Avisa Aí</span>
         </a>
         <button class="nav-toggle grid size-11 place-items-center rounded-full border-2 border-field md:hidden" type="button" aria-expanded="false" aria-controls="nav-links">
             <x-landing.icone nome="menu" class="size-5" />
