@@ -19,6 +19,7 @@ Quadro de avisos digital para condomínios e comunidades. Moradores registram oc
 - Edição, desativação e reativação de publicações.
 - Marcação de publicação como resolvida ("contatar autoridades").
 - Votação: o aviso de um morador só entra no quadro quando o administrador aprova ou quando 3 moradores aprovam (o autor não conta). O administrador pode rejeitar; sem aprovação, o aviso expira em 7 dias; editar volta para votação. Avisos do administrador entram direto.
+- Denúncia: um aviso publicado sai do quadro quando metade + 1 dos moradores ativos (acesso nos últimos 30 dias; o autor não conta) o denuncia, com piso de 3. O administrador pode restaurar.
 - Listagem de usuários e banimento/desbanimento pelo administrador.
 - Edição de dados pessoais do usuário.
 

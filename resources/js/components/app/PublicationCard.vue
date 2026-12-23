@@ -58,7 +58,7 @@ const when = computed(() => incidentWhen(p.value.incident_date, p.value.incident
                     <Check class="size-4" stroke-width="2.5" aria-hidden="true" /> Resolvido
                 </span>
                 <UrgencyBadge v-else :urgency="p.urgency" />
-                <PublicationMenu v-if="p.can_manage" :publication="p" :moderator="moderator" />
+                <PublicationMenu v-if="p.can_manage || p.can_report" :publication="p" :moderator="moderator" />
             </div>
         </div>
 
@@ -88,6 +88,10 @@ const when = computed(() => incidentWhen(p.value.incident_date, p.value.incident
                 class="aspect-video w-full rounded-2xl border-2 border-line object-cover"
             />
         </div>
+
+        <p v-if="moderator && p.reports" class="text-sm font-semibold text-alert">
+            {{ p.reports }} {{ p.reports === 1 ? 'denúncia' : 'denúncias' }}
+        </p>
 
         <slot name="footer" />
     </article>

@@ -16,12 +16,19 @@ class Publication extends Model
     public const VOTING = 'em_votacao';
     public const APPROVED = 'aprovado';
     public const REJECTED = 'rejeitado';
+    public const REMOVED = 'removido';
 
     /** Dias que um aviso fica em votação antes de expirar. */
     public const VOTING_DAYS = 7;
 
     /** Aprovações de moradores que publicam o aviso sem o síndico. */
     public const APPROVALS_NEEDED = 3;
+
+    /** Piso de denúncias para remover, mesmo com poucos moradores ativos. */
+    public const MIN_REPORTS = 3;
+
+    /** Acesso nos últimos N dias conta o morador como ativo. */
+    public const ACTIVE_DAYS = 30;
 
     protected $fillable = [
         'title',
@@ -51,6 +58,11 @@ class Publication extends Model
     public function approvals(): HasMany
     {
         return $this->hasMany(PublicationApproval::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(PublicationReport::class);
     }
 
     public function votingEndsAt(): \Carbon\CarbonInterface

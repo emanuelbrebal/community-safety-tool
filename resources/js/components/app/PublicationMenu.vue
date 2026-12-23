@@ -15,7 +15,7 @@ import {
     DropdownMenuRoot,
     DropdownMenuTrigger,
 } from 'reka-ui';
-import { Ellipsis, Pencil, EyeOff, RotateCcw, Siren } from 'lucide-vue-next';
+import { Ellipsis, Flag, Pencil, EyeOff, RotateCcw, Siren } from 'lucide-vue-next';
 import Button from '@/components/ui/Button.vue';
 
 const props = defineProps({
@@ -24,6 +24,7 @@ const props = defineProps({
 });
 
 const authoritiesOpen = ref(false);
+const reportOpen = ref(false);
 const busy = ref(false);
 
 const post = (name) => {
@@ -34,6 +35,11 @@ const edit = () => router.visit(route('redirectUpdatePublication', props.publica
 const contact = () => {
     post('contactAuthorities');
     authoritiesOpen.value = false;
+};
+
+const report = () => {
+    post('reportPublication');
+    reportOpen.value = false;
 };
 
 const numbers = [
@@ -59,18 +65,22 @@ const item =
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
             <DropdownMenuContent align="end" :side-offset="6" class="z-50 min-w-56 rounded-2xl border-2 border-line bg-surface p-1.5 shadow-lg">
-                <DropdownMenuItem :class="item" @select="edit">
+                <DropdownMenuItem v-if="publication.can_manage" :class="item" @select="edit">
                     <Pencil class="size-4" aria-hidden="true" /> Editar aviso
                 </DropdownMenuItem>
                 <DropdownMenuItem v-if="moderator && !publication.solved && publication.status === 'aprovado'" :class="item" @select="authoritiesOpen = true">
                     <Siren class="size-4" aria-hidden="true" /> Acionar autoridades
                 </DropdownMenuItem>
-                <DropdownMenuItem v-if="publication.active" :class="item" @select="post('deactivatePublication')">
+                <DropdownMenuItem v-if="publication.can_manage && publication.active" :class="item" @select="post('deactivatePublication')">
                     <EyeOff class="size-4" aria-hidden="true" /> Desativar aviso
                 </DropdownMenuItem>
-                <DropdownMenuItem v-else :class="item" @select="post('reactivatePublication')">
+                <DropdownMenuItem v-else-if="publication.can_manage" :class="item" @select="post('reactivatePublication')">
                     <RotateCcw class="size-4" aria-hidden="true" /> Reativar aviso
                 </DropdownMenuItem>
+                <DropdownMenuItem v-if="publication.can_report && !publication.has_reported" :class="item" @select="reportOpen = true">
+                    <Flag class="size-4" aria-hidden="true" /> Denunciar aviso
+                </DropdownMenuItem>
+                <p v-if="publication.has_reported" class="px-3 py-2 text-sm text-muted">Você já denunciou.</p>
             </DropdownMenuContent>
         </DropdownMenuPortal>
     </DropdownMenuRoot>
@@ -97,6 +107,28 @@ const item =
                     </DialogClose>
                     <Button variant="danger" :disabled="busy" @click="contact">
                         <Siren aria-hidden="true" /> Marcar como encaminhado
+                    </Button>
+                </div>
+            </DialogContent>
+        </DialogPortal>
+    </DialogRoot>
+
+    <DialogRoot v-if="publication.can_report" v-model:open="reportOpen">
+        <DialogPortal>
+            <DialogOverlay class="fixed inset-0 z-50 bg-ink/50" />
+            <DialogContent
+                class="fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card border-2 border-line bg-surface p-6"
+            >
+                <DialogTitle class="display text-3xl">Denunciar aviso</DialogTitle>
+                <DialogDescription class="text-muted">
+                    Denuncie se “{{ publication.title }}” for ofensivo, falso ou expuser alguém. Ele sai do quadro quando metade dos moradores ativos, mais um, denunciar (no mínimo 3). Não dá para desfazer.
+                </DialogDescription>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <DialogClose as-child>
+                        <Button variant="outline">Cancelar</Button>
+                    </DialogClose>
+                    <Button variant="danger" :disabled="busy" @click="report">
+                        <Flag aria-hidden="true" /> Denunciar
                     </Button>
                 </div>
             </DialogContent>

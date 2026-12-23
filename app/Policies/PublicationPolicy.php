@@ -46,6 +46,18 @@ class PublicationPolicy
                 ->exists();
     }
 
+    /** Denúncia de morador em aviso publicado: nunca no próprio. */
+    public function report(User $user, Publication $publication): bool
+    {
+        return (int) $publication->user_id !== $user->id
+            && $publication->active
+            && $publication->status === Publication::APPROVED
+            && $user->communities()
+                ->where('communities.id', $publication->community_id)
+                ->wherePivot('role', 'morador')
+                ->exists();
+    }
+
     public function approve(User $user, Publication $publication): bool
     {
         return $publication->active

@@ -61,6 +61,8 @@ class VotingService
 
     public function approve(Publication $publication): void
     {
+        // Restaurado pelo síndico: as denúncias antigas não contam de novo.
+        $publication->reports()->delete();
         $publication->update(['status' => Publication::APPROVED, 'approved_at' => now()]);
     }
 
@@ -73,6 +75,7 @@ class VotingService
     public function restart(Publication $publication): void
     {
         $publication->approvals()->delete();
+        $publication->reports()->delete();
         $publication->update([
             'status' => Publication::VOTING,
             'voting_started_at' => now(),

@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Publication;
 use App\Models\User;
+use App\Services\ReportService;
 use App\Services\VotingService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -38,6 +39,10 @@ class PublicationResource extends JsonResource
             'status' => $this->resource->isExpired() ? 'expirado' : $this->status,
             // Só o placar: quem votou nunca sai do servidor.
             'voting' => $this->status === Publication::APPROVED ? null : $this->voting($viewer),
+            'can_report' => $viewer !== null && $viewer->can('report', $this->resource),
+            'has_reported' => $viewer !== null && $this->resource->reports()->where('user_id', $viewer->id)->exists(),
+            // Placar das denúncias só para o admin; quem denunciou nunca sai do servidor.
+            'reports' => $viewerIsCommunityAdmin ? app(ReportService::class)->count($this->resource) : null,
             'incident_date' => $this->incident_date,
             'incident_time' => $this->incident_time,
             'created_at' => $this->created_at,
