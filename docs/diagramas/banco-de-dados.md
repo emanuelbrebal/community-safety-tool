@@ -145,3 +145,5 @@ erDiagram
 - `publications`: `status` (`em_votacao`, `aprovado`, `rejeitado`), `voting_started_at`, `approved_at`. "Expirado" é calculado: em votação há 7 dias ou mais.
 - `publication_approvals`: um voto por morador e aviso.
 - O aviso é publicado com 3 aprovações de moradores ou a do síndico.
+- `publication_reports`: uma denúncia por morador e aviso; `status` ganha `removido`.
+- `users.last_seen_at`: define o morador ativo (acesso nos últimos 30 dias).

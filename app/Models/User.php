@@ -44,6 +44,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'last_seen_at',
         'mobile_number',
         'email',
     ];
@@ -61,6 +62,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'active' => 'boolean',
             'is_demo' => 'boolean',
+            'last_seen_at' => 'datetime',
         ];
     }
 

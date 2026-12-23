@@ -99,6 +99,7 @@ class DemoSeeder extends Seeder
         }
         $user->terms_accepted_at ??= now();
         $user->is_demo = true;
+        $user->forceFill(['last_seen_at' => now()]);
         $user->save();
 
         $user->communities()->syncWithoutDetaching([$community->id => ['role' => $papel]]);

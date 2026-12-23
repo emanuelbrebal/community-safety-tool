@@ -52,6 +52,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/publication/{publication}/vote', 'vote')->can('vote', 'publication')->name('votePublication');
         Route::post('/publication/{publication}/approve', 'approve')->can('approve', 'publication')->name('approvePublication');
         Route::post('/publication/{publication}/reject', 'reject')->can('reject', 'publication')->name('rejectPublication');
+        Route::post('/publication/{publication}/report', 'report')->can('report', 'publication')->name('reportPublication');
     });
 
     // Usuários: o próprio ou admin da comunidade (UserPolicy)
