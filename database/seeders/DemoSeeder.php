@@ -18,8 +18,8 @@ class DemoSeeder extends Seeder
 {
     public const COMMUNITY = 'Residencial Exemplo';
     public const INVITE_CODE = 'DEMO2026';
-    public const EMAIL_MORADOR = 'morador.demo@comunidadealerta.demo';
-    public const EMAIL_SINDICO = 'sindico.demo@comunidadealerta.demo';
+    public const EMAIL_MORADOR = 'morador.demo@avisaai.demo';
+    public const EMAIL_SINDICO = 'sindico.demo@avisaai.demo';
 
     public function run(): void
     {
@@ -38,9 +38,9 @@ class DemoSeeder extends Seeder
         $morador = $this->conta(self::EMAIL_MORADOR, 'Marina', 'Moradora', $community, 'morador');
         $sindico = $this->conta(self::EMAIL_SINDICO, 'Sérgio', 'Síndico', $community, 'admin');
         $vizinhos = [
-            $this->conta('carla.demo@comunidadealerta.demo', 'Carla', 'Andrade', $community, 'morador'),
-            $this->conta('paulo.demo@comunidadealerta.demo', 'Paulo', 'Nogueira', $community, 'morador'),
-            $this->conta('lia.demo@comunidadealerta.demo', 'Lia', 'Ferreira', $community, 'morador'),
+            $this->conta('carla.demo@avisaai.demo', 'Carla', 'Andrade', $community, 'morador'),
+            $this->conta('paulo.demo@avisaai.demo', 'Paulo', 'Nogueira', $community, 'morador'),
+            $this->conta('lia.demo@avisaai.demo', 'Lia', 'Ferreira', $community, 'morador'),
         ];
 
         $this->limparPublicacoes($community);

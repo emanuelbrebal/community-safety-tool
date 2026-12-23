@@ -1,4 +1,4 @@
-# ComunidadeAlerta
+# Avisa Aí
 
 [![CI](https://github.com/emanuelbrebal/community-safety-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/emanuelbrebal/community-safety-tool/actions/workflows/ci.yml)
 
@@ -6,7 +6,7 @@ Quadro de avisos digital para condomínios e comunidades. Moradores registram oc
 
 > **Status: em reformulação.** O projeto nasceu como trabalho acadêmico e está sendo refeito como projeto de portfólio. O plano está nas [Milestones](https://github.com/emanuelbrebal/community-safety-tool/milestones) do repositório. Este README descreve só o que existe no código hoje.
 
-![Landing do ComunidadeAlerta](docs/screenshots/01-landing-desktop.png)
+![Landing do Avisa Aí](docs/screenshots/01-landing-desktop.png)
 
 ## O que já funciona
 

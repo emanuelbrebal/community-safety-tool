@@ -99,7 +99,7 @@ const linkClass = (active) =>
         </main>
 
         <footer class="px-4 py-6 text-center text-sm text-muted">
-            ComunidadeAlerta · projeto acadêmico de Emanuel Brebal
+            Avisa Aí · projeto acadêmico de Emanuel Brebal
         </footer>
     </div>
 </template>
