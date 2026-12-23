@@ -8,17 +8,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Um aviso entra no quadro quando o admin aprova ou quando mais da metade
- * dos moradores ativos aprova. O autor não vota nem entra na conta.
+ * Um aviso entra no quadro quando o admin aprova ou quando 3 moradores
+ * aprovam. O autor não vota.
  */
 class VotingService
 {
-    /** Morador ativo: não banido, da comunidade e com acesso nos últimos 30 dias. */
+    /** Quem pode aprovar: morador da comunidade, não banido, que não seja o autor. */
     public function eligibleVoters(Publication $publication): Builder
     {
         return User::query()
             ->where('active', true)
-            ->where('last_seen_at', '>=', now()->subDays(Publication::ACTIVE_DAYS))
             ->where('users.id', '!=', $publication->user_id)
             ->whereHas('communities', fn ($q) => $q
                 ->where('communities.id', $publication->community_id)
@@ -28,18 +27,16 @@ class VotingService
     /** @return array{approvals: int, needed: int, eligible: int} */
     public function tally(Publication $publication): array
     {
-        $eligible = $this->eligibleVoters($publication)->count();
-
         return [
             'approvals' => $publication->approvals()
                 ->whereIn('user_id', $this->eligibleVoters($publication)->select('users.id'))
                 ->count(),
-            'needed' => intdiv($eligible, 2) + 1,
-            'eligible' => $eligible,
+            'needed' => Publication::APPROVALS_NEEDED,
+            'eligible' => $this->eligibleVoters($publication)->count(),
         ];
     }
 
-    /** Registra o voto (um por morador) e publica se passou da metade. */
+    /** Registra o voto (um por morador) e publica ao chegar no mínimo. */
     public function vote(Publication $publication, User $voter): bool
     {
         return DB::transaction(function () use ($publication, $voter) {

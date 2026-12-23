@@ -20,7 +20,7 @@ const day = (iso) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit',
 const status = (p) => {
     if (p.status === 'rejeitado') return 'Rejeitado pelo síndico.';
     if (p.status === 'expirado') return 'Expirou sem aprovação suficiente.';
-    if (!p.voting.eligible) return 'Aguardando o síndico: não há outros moradores ativos.';
+    if (p.voting.eligible < p.voting.needed) return 'Aguardando o síndico: faltam moradores para aprovar.';
     return `${p.voting.approvals} de ${p.voting.needed} aprovações necessárias. Vale até ${day(p.voting.ends_at)}.`;
 };
 </script>
@@ -29,7 +29,7 @@ const status = (p) => {
     <section v-if="publications.length" aria-labelledby="votacao" class="flex flex-col gap-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="votacao" class="display text-3xl">Em votação</h2>
-            <p class="text-sm text-muted">Entra no quadro quando o síndico ou mais da metade dos moradores ativos aprovar.</p>
+            <p class="text-sm text-muted">Entra no quadro quando o síndico ou 3 moradores aprovarem.</p>
         </div>
         <div class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))]">
             <PublicationCard v-for="p in publications" :key="p.id" :publication="p" :moderator="moderator" heading-level="h3">
