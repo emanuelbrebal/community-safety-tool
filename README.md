@@ -4,11 +4,11 @@
 
 Quadro de avisos digital para condomínios e comunidades. Moradores registram ocorrências (vazamento, lâmpada queimada, barulho, segurança) em um lugar organizado e fácil de achar, em vez de perdê-las no histórico de um grupo de WhatsApp. A publicação pode ser anônima.
 
-> **Status: em reformulação.** O projeto nasceu como trabalho acadêmico e está sendo refeito como projeto de portfólio. O plano está nas [Milestones](https://github.com/emanuelbrebal/community-safety-tool/milestones) do repositório. Este README descreve só o que existe no código hoje.
+> **Status: pronto.** Nasceu como trabalho acadêmico e foi refeito em 2026. Este README descreve só o que existe no código.
 
 ![Landing do Avisa Aí](docs/screenshots/01-landing-desktop.png)
 
-## O que já funciona
+## O que faz
 
 - Cadastro por código de convite da comunidade (nome, e-mail, senha e aceite dos termos) e login por e-mail e senha.
 - Painel de administrador por comunidade (administrador é um usuário com papel `admin` na comunidade), no mesmo login.
@@ -23,9 +23,9 @@ Quadro de avisos digital para condomínios e comunidades. Moradores registram oc
 - Listagem de usuários e banimento/desbanimento pelo administrador.
 - Edição de dados pessoais do usuário.
 
-## O que ainda não existe
+## Fora do escopo atual
 
-Comentários, curtidas, histórico de status, notificações e qualquer mapa de ocorrências **não** estão implementados. O que está previsto (e em que ordem) fica nas Milestones, não neste README.
+Comentários, curtidas, histórico de status, notificações e mapa de ocorrências não estão implementados.
 
 ## Stack
 
@@ -88,8 +88,6 @@ Capturas feitas localmente com `APP_DEMO=true`, dados fictícios da comunidade "
 | Quadro de avisos (síndico) | [desktop](docs/screenshots/06-quadro-sindico-desktop.png) | [mobile](docs/screenshots/06-quadro-sindico-mobile.png) |
 | Membros (admin) | [desktop](docs/screenshots/07-admin-membros-desktop.png) | [mobile](docs/screenshots/07-admin-membros-mobile.png) |
 
-Limitações conhecidas visíveis nas capturas: o logo da tela de login é um placeholder (o arquivo original não está versionado), as telas de login e cadastro ainda não são responsivas no celular e a lista de membros mostra fotos de perfil quebradas para os usuários da demo.
-
 ## Diagramas
 
 - [Diagrama do banco de dados](docs/diagramas/banco-de-dados.md)
@@ -97,7 +95,7 @@ Limitações conhecidas visíveis nas capturas: o logo da tela de login é um pl
 
 ## Contribuindo
 
-Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (disponível após o merge da issue F0-02) para o padrão de commits e branches.
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md) para o padrão de commits e branches.
 
 ## Licença
 
