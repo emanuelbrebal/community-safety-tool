@@ -5,6 +5,8 @@
 Quadro de avisos digital para condomínios e comunidades. Moradores registram ocorrências (vazamento, lâmpada queimada, barulho, segurança) em um lugar organizado e fácil de achar, em vez de perdê-las no histórico de um grupo de WhatsApp. A publicação pode ser anônima.
 
 > **Status: pronto.** Nasceu como trabalho acadêmico e foi refeito em 2026. Este README descreve só o que existe no código.
+>
+> **[Abrir a demonstração](https://community-safety-tool.onrender.com)**: entre como morador ou síndico com um clique, sem cadastro. A primeira abertura pode levar até 1 minuto.
 
 ![Landing do Avisa Aí](docs/screenshots/01-landing-desktop.png)
 
