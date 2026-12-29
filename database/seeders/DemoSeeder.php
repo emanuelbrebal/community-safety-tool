@@ -50,6 +50,7 @@ class DemoSeeder extends Seeder
         foreach ($this->publicacoes() as $i => $p) {
             $incidente = DB::table('incident_type')->where('incident', $p['incidente'])->first();
             $quando = now()->subDays($p['dias'])->subMinutes($i * 7);
+            $ocorrido = $quando->copy()->setTimezone(config('app.local_timezone'));
 
             $publicacao = Publication::create([
                 'title' => $p['titulo'],
@@ -57,8 +58,8 @@ class DemoSeeder extends Seeder
                 'message' => $p['mensagem'],
                 'incident_id' => $incidente->id,
                 'urgency_id' => $p['urgencia'] ?? $incidente->urgency_id,
-                'incident_date' => $quando->toDateString(),
-                'incident_time' => $quando->format('H:i:s'),
+                'incident_date' => $ocorrido->toDateString(),
+                'incident_time' => $ocorrido->format('H:i:s'),
                 'anonymous' => $p['anonima'],
                 'active' => true,
                 'solved' => $p['resolvida'] ?? false,

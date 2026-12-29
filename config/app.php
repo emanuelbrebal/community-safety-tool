@@ -70,6 +70,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Fuso de quem usa: data e hora do ocorrido são digitadas e lidas no horário local.
+    'local_timezone' => env('APP_LOCAL_TIMEZONE', 'America/Maceio'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
