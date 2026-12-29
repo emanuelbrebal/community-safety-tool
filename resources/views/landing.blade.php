@@ -98,7 +98,7 @@
         <div class="relative mx-auto grid w-full max-w-[560px] gap-7 pt-3 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8" aria-label="Exemplos de avisos no quadro" role="group">
             <x-landing.aviso class="pinned pin-in sm:col-span-2 sm:mr-10 [--delay:120ms] [--tilt:-1.5deg]"
                 titulo="Vazamento na garagem do bloco B" autor="Carla Andrade" quando="ontem"
-                tipo="Alagamento" local="Garagem térrea, vaga 14" :urgencia="3"
+                tipo="Manutenção" local="Garagem térrea, vaga 14" :urgencia="2"
                 texto="Água escorrendo do teto perto da vaga 14. O chão está escorregadio." />
             <x-landing.aviso class="pinned pin-in [--delay:320ms] [--tilt:2deg]"
                 titulo="Pessoa estranha no portão lateral" quando="há 6 dias"
@@ -133,7 +133,7 @@
                 <figure class="flex flex-col gap-3">
                     <x-landing.aviso class="pinned [--tilt:1.5deg]"
                         titulo="Vazamento na garagem do bloco B" autor="Carla Andrade" quando="ontem"
-                        tipo="Alagamento" :urgencia="3" />
+                        tipo="Manutenção" :urgencia="2" />
                     <figcaption class="text-sm text-muted">No quadro, o mesmo aviso continua aberto até o síndico resolver.</figcaption>
                 </figure>
             </div>
@@ -160,12 +160,12 @@
             <li class="flex flex-col gap-4">
                 <p class="flex items-baseline gap-3"><span class="display text-5xl text-brand" aria-hidden="true">2</span><span class="display text-2xl">Os vizinhos aprovam</span></p>
                 <p class="max-w-[38ch]">O aviso entra no quadro quando o síndico aprova ou quando 3 moradores aprovam. Ninguém precisa esperar um síndico ausente.</p>
-                <x-landing.aviso titulo="Portão da garagem não fecha" quando="há 2 horas" tipo="Atividade suspeita" :urgencia="3" />
+                <x-landing.aviso titulo="Portão da garagem não fecha" quando="há 2 horas" tipo="Manutenção" :urgencia="2" />
             </li>
             <li class="flex flex-col gap-4">
                 <p class="flex items-baseline gap-3"><span class="display text-5xl text-brand" aria-hidden="true">3</span><span class="display text-2xl">O síndico resolve</span></p>
                 <p class="max-w-[38ch]">Quando o problema é tratado ou encaminhado às autoridades, o aviso é marcado como resolvido e vai para o fim do quadro.</p>
-                <x-landing.aviso titulo="Portão da garagem não fecha" quando="hoje" tipo="Atividade suspeita" :urgencia="3" resolvido />
+                <x-landing.aviso titulo="Portão da garagem não fecha" quando="hoje" tipo="Manutenção" :urgencia="2" resolvido />
             </li>
         </ol>
     </section>

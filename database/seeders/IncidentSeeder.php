@@ -114,6 +114,16 @@ class IncidentSeeder extends Seeder
                 'description' => 'Ônibus não passam, atrasos constantes, insegurança etc.',
                 'urgency_id' => 1
             ],
+            [
+                'incident' => 'Manutenção',
+                'description' => 'Algo quebrado, vazando ou com defeito na área comum.',
+                'urgency_id' => 2
+            ],
+            [
+                'incident' => 'Outro',
+                'description' => 'O que não cabe nos outros tipos, como um comunicado.',
+                'urgency_id' => 1
+            ],
         ];
 
 

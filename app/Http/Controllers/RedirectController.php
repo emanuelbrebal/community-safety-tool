@@ -129,7 +129,7 @@ class RedirectController extends Controller
 
     public function redirectCreatePublication()
     {
-        $incidents = Incident::with('urgency')->get();
+        $incidents = Incident::with('urgency')->emOrdem()->get();
         $urgencies = Urgency::all();
 
         return Inertia::render('Publications/CreatePublication', [
@@ -145,7 +145,7 @@ class RedirectController extends Controller
         $publication_address = PublicationAddress::where('publication_id', $publication_id)->first();
         $publication_media = PublicationMedia::where('publication_id', $publication_id)->get();
 
-        $incidents = Incident::with('urgency')->get();
+        $incidents = Incident::with('urgency')->emOrdem()->get();
         $urgencies = Urgency::all();
 
         return Inertia::render('Publications/UpdatePublication', [
