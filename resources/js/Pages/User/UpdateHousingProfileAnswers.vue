@@ -37,7 +37,7 @@ const option = (on) =>
     <header class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex flex-col gap-1.5">
             <p class="eyebrow">Perfil · moradia</p>
-            <h1 class="display text-[clamp(2.4rem,6vw,3.6rem)]">Perfil de moradia</h1>
+            <h1 class="display text-[min(2.6rem,11cqi)]">Perfil de moradia</h1>
         </div>
         <p class="text-muted tabular-nums" aria-live="polite">{{ answered }} de {{ total }} respondidas</p>
     </header>
@@ -47,7 +47,7 @@ const option = (on) =>
             v-for="([title, questions], i) in sections"
             :key="title"
             :aria-labelledby="`secao-${i}`"
-            class="flex flex-col rounded-card border-2 border-line bg-surface p-5 sm:p-7"
+            class="flex flex-col rounded-card border-2 border-line bg-surface p-5 @lg:p-7"
         >
             <h2 :id="`secao-${i}`" class="display mb-2 text-2xl">{{ i + 1 }}. {{ title }}</h2>
             <fieldset

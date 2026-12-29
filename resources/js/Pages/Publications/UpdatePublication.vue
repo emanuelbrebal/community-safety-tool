@@ -1,11 +1,12 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { SwitchRoot, SwitchThumb } from 'reka-ui';
-import { ArrowLeft, ImagePlus, Save } from 'lucide-vue-next';
+import { ImagePlus, Save, X } from 'lucide-vue-next';
 import MainLayout from '@/Layouts/MainLayout.vue';
 import Button from '@/components/ui/Button.vue';
 import Field from '@/components/ui/Field.vue';
+import NavLink from '@/components/app/NavLink.vue';
 import UrgencyBadge from '@/components/app/UrgencyBadge.vue';
 
 defineOptions({ layout: MainLayout });
@@ -50,13 +51,15 @@ const submit = () => form.post(route('updatePublication', props.publication.id),
 
 <template>
     <Head title="Editar aviso" />
-    <header class="flex flex-col gap-1.5">
-        <p class="eyebrow">Editar aviso</p>
-        <h1 class="display text-[clamp(2.2rem,5vw,3.2rem)]">{{ publication.title }}</h1>
+    <header class="app-bar sticky top-0 z-40 flex min-h-14 items-center gap-1 border-b-2 border-line bg-surface/95 px-2 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <NavLink :href="backHref" motion="down" class="press grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-ink/5" aria-label="Voltar ao quadro">
+            <X class="size-6" aria-hidden="true" />
+        </NavLink>
+        <h1 class="truncate font-semibold">Editar aviso</h1>
     </header>
 
-    <form novalidate class="flex flex-col gap-5" @submit.prevent="submit">
-        <section aria-labelledby="sec-oque" class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 sm:p-7">
+    <form novalidate class="flex flex-1 flex-col gap-5 px-4 pt-6" @submit.prevent="submit">
+        <section aria-labelledby="sec-oque" class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 @lg:p-7">
             <h2 id="sec-oque" class="display text-2xl">O quê</h2>
             <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
                 <span>Tipo: <strong class="text-ink">{{ publication.incident?.incident }}</strong></span>
@@ -80,18 +83,18 @@ const submit = () => form.post(route('updatePublication', props.publication.id),
             <p v-if="form.errors.image" class="text-sm font-medium text-alert">{{ form.errors.image }}</p>
         </section>
 
-        <section aria-labelledby="sec-onde" class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 sm:p-7">
+        <section aria-labelledby="sec-onde" class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 @lg:p-7">
             <h2 id="sec-onde" class="display text-2xl">Onde</h2>
             <Field v-model="form.public_place" label="Local" maxlength="255" :error="form.errors.public_place" />
-            <div class="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div class="grid gap-5 @lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                 <Field v-model="form.number" label="Número" optional maxlength="20" :error="form.errors.number" />
                 <Field v-model="form.complement" label="Ponto de referência" optional maxlength="255" :error="form.errors.complement" />
             </div>
         </section>
 
-        <section aria-labelledby="sec-quando" class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 sm:p-7">
+        <section aria-labelledby="sec-quando" class="flex flex-col gap-5 rounded-card border-2 border-line bg-surface p-5 @lg:p-7">
             <h2 id="sec-quando" class="display text-2xl">Quando e quem aparece</h2>
-            <div class="grid gap-5 sm:grid-cols-2">
+            <div class="grid gap-5 @lg:grid-cols-2">
                 <Field v-model="form.incident_date" label="Data" type="date" :max="today" :error="form.errors.incident_date" />
                 <Field v-model="form.incident_time" label="Hora aproximada" type="time" :error="form.errors.incident_time" />
             </div>
@@ -112,11 +115,8 @@ const submit = () => form.post(route('updatePublication', props.publication.id),
             </div>
         </section>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <Link :href="backHref" class="inline-flex items-center gap-2 font-semibold text-ink underline underline-offset-4">
-                <ArrowLeft class="size-4" aria-hidden="true" /> Voltar ao quadro
-            </Link>
-            <Button type="submit" :disabled="form.processing">
+        <div class="action-bar sticky bottom-0 z-30 -mx-4 mt-auto border-t-2 border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+            <Button type="submit" size="lg" class="w-full" :disabled="form.processing">
                 <Save aria-hidden="true" /> {{ form.processing ? 'Salvando…' : 'Salvar alterações' }}
             </Button>
         </div>

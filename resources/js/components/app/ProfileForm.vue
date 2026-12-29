@@ -31,7 +31,7 @@ const submit = () => form.value.post(props.action, { forceFormData: true, onFini
 </script>
 
 <template>
-    <form novalidate class="flex flex-col gap-6 rounded-card border-2 border-line bg-surface p-5 sm:p-7" @submit.prevent="submit">
+    <form novalidate class="flex flex-col gap-6 rounded-card border-2 border-line bg-surface p-5 @lg:p-7" @submit.prevent="submit">
         <div class="flex flex-wrap items-center gap-4">
             <div class="[&>*]:size-20! [&>*]:text-3xl">
                 <Avatar :person="current" />
@@ -46,11 +46,11 @@ const submit = () => form.value.post(props.action, { forceFormData: true, onFini
             </label>
         </div>
 
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid gap-5 @lg:grid-cols-2">
             <Field v-model="form.first_name" label="Nome" autocomplete="given-name" :error="form.errors.first_name" />
             <Field v-model="form.surname" label="Sobrenome" autocomplete="family-name" :error="form.errors.surname" />
         </div>
-        <div class="grid gap-5 sm:grid-cols-2">
+        <div class="grid gap-5 @lg:grid-cols-2">
             <Field v-model="form.email" label="E-mail" type="email" autocomplete="email" :error="form.errors.email" />
             <Field v-model="form.mobile_number" label="Celular" type="tel" autocomplete="tel" optional :error="form.errors.mobile_number" />
         </div>

@@ -37,6 +37,10 @@
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
+    /* Largura do formato app: a coluna, as folhas e as barras usam a mesma */
+    --app-width: 460px;
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
     --radius-card: 20px;
     --radius-field: 14px;
 }

@@ -51,6 +51,27 @@ Item que sai enquanto os vizinhos fecham o buraco:
 ```
 `position: absolute` na saída libera o espaço na hora. Fixe a largura do item em `@before-leave`, senão ele encolhe ou estica.
 
+## Troca de tela (View Transitions)
+
+```css
+html[data-nav='forward'] { --nav-in: 36px 0; --nav-out: -36px 0; }   /* back inverte; up: --nav-in: 0 64px */
+::view-transition-old(root) { animation: sai 140ms var(--ease-out) both; }
+::view-transition-new(root) { animation: entra 260ms var(--ease-out) both; }
+@keyframes entra { from { opacity: 0; translate: var(--nav-in, 0 0); } }
+@keyframes sai   { to   { opacity: 0; translate: var(--nav-out, 0 0); } }
+.barra-topo { view-transition-name: barra-topo; }                    /* fica parada */
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+```
+Deslocamento curto com opacidade, só no celular (`width < 640px`). Inertia ≥ 2.2.13: `<Link view-transition>`.
+
+## Passos em ordem
+
+Os dois passos se cruzam: o que sai vira `absolute` com 140 ms, o que entra leva 240 ms. Barra de progresso com `scale` e `transform-origin: left`, nunca `width`. Mova o foco para o título novo.
+
+## Folha arrastável
+
+Está na skill **formato-app**, em `references/implementacao.md`.
+
 ## Reka UI e Radix (Vue e React)
 
 A biblioteca espera a saída terminar só com `@keyframes`, não com transição. Use `data-state`:

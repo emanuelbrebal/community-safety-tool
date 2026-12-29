@@ -1,39 +1,43 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
-import { LogOut, Menu, X } from 'lucide-vue-next';
+import { ArrowLeft, LogOut } from 'lucide-vue-next';
 import FlashMessages from './FlashMessages.vue';
 import BrandMark from './BrandMark.vue';
-
-const props = defineProps({
-    role: { type: String, default: 'morador' }, // 'morador' | 'sindico'
-});
+import NavLink from './NavLink.vue';
+import TabBar from './TabBar.vue';
+import { provideFormat } from './useFormat';
 
 const page = usePage();
-const viewer = computed(() => page.props.admin ?? page.props.user ?? null);
-const isSindico = computed(() => props.role === 'sindico' || !!page.props.admin);
-const open = ref(false);
+const current = computed(() => page.component);
+const viewer = computed(() => page.props.viewer ?? null);
+const isSindico = computed(() => !!viewer.value?.admin);
+
 const homeHref = route('redirectHome');
 const logoutHref = route('logout');
 
-const current = computed(() => page.component);
-const links = computed(() => {
-    const items = [{ label: isSindico.value ? 'Painel' : 'Quadro', href: route('redirectHome'), active: ['Home', 'AdminHome'].includes(current.value) }];
-    if (isSindico.value) items.push({ label: 'Membros', href: route('redirectListUsers'), active: current.value === 'Admin/ListUsers' });
-    if (viewer.value?.id) {
+// Publicar é uma tarefa só: ocupa a tela, sem abas e com barra própria.
+const focused = computed(() => current.value.startsWith('Publications/'));
+const app = provideFormat(computed(() => isSindico.value && !focused.value));
+
+const tabs = computed(() => {
+    const id = viewer.value?.id;
+    const items = [{ key: 'home', label: isSindico.value ? 'Painel' : 'Quadro', href: homeHref, active: ['Home', 'AdminHome'].includes(current.value) }];
+    if (isSindico.value) items.push({ key: 'members', label: 'Membros', href: route('redirectListUsers'), active: current.value === 'Admin/ListUsers' || current.value.startsWith('User/') });
+    if (id) {
         items.push({
-            label: 'Meu perfil',
-            href: isSindico.value ? route('redirectUpdateAdmin', viewer.value.id) : route('redirectUpdateUser', viewer.value.id),
-            active: current.value.startsWith('User/') || current.value === 'Admin/UpdateAdmin',
+            key: 'profile',
+            label: app.value ? 'Perfil' : 'Meu perfil',
+            href: route(isSindico.value ? 'redirectUpdateAdmin' : 'redirectUpdateUser', id),
+            active: isSindico.value ? current.value === 'Admin/UpdateAdmin' : current.value.startsWith('User/'),
         });
     }
     return items;
 });
 
-const linkClass = (active) =>
-    active
-        ? 'rounded-full bg-brand px-4 py-2.5 font-semibold text-brand-ink no-underline'
-        : 'rounded-full px-4 py-2.5 text-ink no-underline hover:bg-ink/5';
+// Tela de dentro do perfil: seta para voltar no lugar das abas.
+const inner = computed(() => current.value.startsWith('User/') && current.value !== 'User/UpdateUser');
+const profileHref = computed(() => route('redirectUpdateUser', page.props.user?.id ?? page.props.user_id));
 </script>
 
 <template>
@@ -43,63 +47,67 @@ const linkClass = (active) =>
     >
         Pular para o conteúdo
     </a>
-    <div class="dotted-canvas flex min-h-screen flex-col">
-        <header class="sticky top-0 z-40 px-3 pt-3 sm:px-[5%]">
-            <nav
-                aria-label="Principal"
-                class="flex flex-wrap items-center justify-between gap-2 rounded-[28px] border-2 border-line bg-surface/95 py-2 pr-2 pl-4 backdrop-blur"
+    <div class="dotted-canvas">
+        <div class="mx-auto flex min-h-dvh flex-col" :class="app ? '[--bar-height:4.5rem] max-w-(--app-width) bg-canvas/60 sm:border-x-2 sm:border-line' : '[--bar-height:6.5rem]'">
+            <!-- Web: só o painel do síndico em tela larga -->
+            <header v-if="!app" class="app-bar sticky top-0 z-40 px-[5%] pt-3">
+                <nav
+                    aria-label="Principal"
+                    class="flex items-center justify-between gap-2 rounded-[28px] border-2 border-line bg-surface/95 py-2 pr-2 pl-4 backdrop-blur"
+                >
+                    <Link :href="homeHref" class="flex items-center gap-2 text-ink no-underline">
+                        <BrandMark />
+                        <span class="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-brand-ink">Síndico</span>
+                    </Link>
+                    <div class="flex items-center gap-1">
+                        <Link
+                            v-for="tab in tabs"
+                            :key="tab.key"
+                            :href="tab.href"
+                            :aria-current="tab.active ? 'page' : undefined"
+                            class="rounded-full px-4 py-2.5 no-underline"
+                            :class="tab.active ? 'bg-brand font-semibold text-brand-ink' : 'text-ink hover:bg-ink/5'"
+                        >
+                            {{ tab.label }}
+                        </Link>
+                        <Link
+                            :href="logoutHref"
+                            method="post"
+                            as="button"
+                            class="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-field px-4 text-ink hover:border-ink"
+                        >
+                            <LogOut class="size-4" aria-hidden="true" /> Sair
+                        </Link>
+                    </div>
+                </nav>
+            </header>
+
+            <!-- App -->
+            <header
+                v-else-if="!focused"
+                class="app-bar sticky top-0 z-40 flex min-h-14 items-center gap-2 border-b-2 border-line bg-surface/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur"
             >
-                <Link :href="homeHref" class="flex items-center gap-2 text-ink no-underline">
+                <NavLink v-if="inner" :href="profileHref" motion="back" class="press -ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-full pr-3 pl-2 font-semibold text-ink no-underline">
+                    <ArrowLeft class="size-5" aria-hidden="true" /> Perfil
+                </NavLink>
+                <template v-else>
                     <BrandMark />
-                    <span
-                        v-if="isSindico"
-                        class="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-brand-ink"
-                    >Síndico</span>
-                </Link>
-                <button
-                    type="button"
-                    class="grid size-11 place-items-center rounded-full border-2 border-field md:hidden"
-                    :aria-expanded="String(open)"
-                    aria-controls="nav-links"
-                    @click="open = !open"
-                >
-                    <component :is="open ? X : Menu" class="size-5" aria-hidden="true" />
-                    <span class="sr-only">{{ open ? 'Fechar menu' : 'Abrir menu' }}</span>
-                </button>
-                <div
-                    id="nav-links"
-                    :class="open ? 'flex' : 'hidden'"
-                    class="w-full flex-col gap-1 pb-1 md:flex md:w-auto md:flex-row md:items-center md:pb-0"
-                >
-                    <Link
-                        v-for="item in links"
-                        :key="item.label"
-                        :href="item.href"
-                        :aria-current="item.active ? 'page' : undefined"
-                        :class="linkClass(item.active)"
-                    >
-                        {{ item.label }}
-                    </Link>
-                    <Link
-                        :href="logoutHref"
-                        method="post"
-                        as="button"
-                        class="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-field px-4 text-ink hover:border-ink"
-                    >
-                        <LogOut class="size-4" aria-hidden="true" />
-                        Sair
-                    </Link>
-                </div>
-            </nav>
-        </header>
+                    <span v-if="isSindico" class="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-brand-ink">Síndico</span>
+                </template>
+            </header>
 
-        <main id="conteudo" tabindex="-1" class="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-7 px-4 pt-8 pb-14 sm:px-[5%] focus:outline-none">
-            <FlashMessages />
-            <slot />
-        </main>
+            <main
+                id="conteudo"
+                tabindex="-1"
+                class="@container flex w-full flex-1 flex-col gap-7 focus:outline-none"
+                :class="[app ? 'px-4 pt-6 pb-6' : 'mx-auto max-w-[1200px] px-[5%] pt-8 pb-14', focused && 'gap-0! p-0!']"
+            >
+                <FlashMessages v-if="!focused" />
+                <slot />
+            </main>
 
-        <footer class="px-4 py-6 text-center text-sm text-muted">
-            Avisa Aí · projeto acadêmico de Emanuel Brebal
-        </footer>
+            <TabBar v-if="app && !focused && !inner" :tabs="tabs" :viewer="viewer" />
+            <footer v-if="!app" class="px-4 py-6 text-center text-sm text-muted">Avisa Aí · projeto acadêmico de Emanuel Brebal</footer>
+        </div>
     </div>
 </template>

@@ -25,7 +25,7 @@ watch([success, error], () => (dismissed.value = false));
             <div
                 v-if="!dismissed && (success || error)"
                 :role="error ? 'alert' : 'status'"
-                class="sticky top-26 z-30 flex items-start gap-3 rounded-field border-2 bg-surface px-4 py-3"
+                class="sticky top-(--bar-height) z-30 flex items-start gap-3 rounded-field border-2 bg-surface px-4 py-3"
                 :class="error ? 'border-alert' : 'border-urg-low-edge'"
             >
                 <CircleAlert v-if="error" class="mt-0.5 size-5 shrink-0 text-alert" aria-hidden="true" />

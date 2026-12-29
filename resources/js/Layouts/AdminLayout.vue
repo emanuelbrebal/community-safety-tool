@@ -3,7 +3,7 @@ import AppShell from '@/components/app/AppShell.vue';
 </script>
 
 <template>
-    <AppShell role="sindico">
+    <AppShell>
         <slot />
     </AppShell>
 </template>

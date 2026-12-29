@@ -27,7 +27,7 @@ const backHref = route('redirectUpdateUser', props.user.id);
     <Head title="Dados pessoais" />
     <header class="flex flex-col gap-1.5">
         <p class="eyebrow">Perfil · dados pessoais</p>
-        <h1 class="display text-[clamp(2.4rem,6vw,3.6rem)]">Seus dados</h1>
+        <h1 class="display text-[min(2.6rem,11cqi)]">Seus dados</h1>
     </header>
     <ProfileForm v-model:form="form" :person="user" :action="action">
         <template #back>

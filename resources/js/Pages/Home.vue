@@ -1,9 +1,8 @@
 <script setup>
 import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import { Plus, Inbox } from 'lucide-vue-next';
+import { Inbox } from 'lucide-vue-next';
 import MainLayout from '@/Layouts/MainLayout.vue';
-import Button from '@/components/ui/Button.vue';
 import PublicationCard from '@/components/app/PublicationCard.vue';
 import VotingList from '@/components/app/VotingList.vue';
 import FeedFilters from '@/components/app/FeedFilters.vue';
@@ -19,7 +18,6 @@ const props = defineProps({
     unpublished: { type: Array, default: () => [] },
 });
 
-const createHref = route('redirectCreatePublication');
 const filter = ref('all');
 const options = computed(() =>
     Object.entries(FILTERS).map(([key, f]) => ({ key, label: f.label, count: countBy(props.publications, key) })),
@@ -32,19 +30,16 @@ const visible = computed(() =>
 
 <template>
     <Head title="Quadro de avisos" />
-    <header class="flex flex-wrap items-end justify-between gap-4">
-        <div class="flex flex-col gap-1.5">
-            <p class="eyebrow">{{ community ?? 'Sua comunidade' }} · {{ publications.length }} {{ publications.length === 1 ? 'aviso' : 'avisos' }}</p>
-            <h1 class="display text-[clamp(2.4rem,6vw,3.6rem)]">O que está acontecendo</h1>
-        </div>
-        <Button :href="createHref" size="lg"><Plus aria-hidden="true" /> Nova publicação</Button>
+    <header class="flex flex-col gap-1">
+        <p class="eyebrow">{{ community ?? 'Sua comunidade' }} · {{ publications.length }} {{ publications.length === 1 ? 'aviso' : 'avisos' }}</p>
+        <h1 class="display text-[min(2.5rem,11.5cqi)]">O que está acontecendo</h1>
     </header>
 
     <VotingList :publications="unpublished" />
 
     <FeedFilters v-if="publications.length" v-model="filter" :options="options" />
 
-    <section v-if="visible.length" aria-label="Avisos" class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))]">
+    <section v-if="visible.length" aria-label="Avisos" class="flex flex-col gap-4">
         <PublicationCard v-for="p in visible" :key="p.id" :publication="p" />
     </section>
 
