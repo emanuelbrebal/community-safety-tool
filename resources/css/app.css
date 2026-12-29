@@ -23,6 +23,21 @@
         line-height: 1.55;
     }
 
+    html {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    button,
+    a,
+    label {
+        touch-action: manipulation;
+    }
+
+    button {
+        user-select: none;
+    }
+
     :focus-visible {
         outline: 3px solid var(--color-brand);
         outline-offset: 3px;
@@ -102,5 +117,223 @@
 
     .votacao-leave-to {
         opacity: 0;
+    }
+
+    /* Resposta ao toque no que não é Button: aba, linha, ícone. */
+    .press {
+        transition:
+            scale 150ms var(--ease-out),
+            color 150ms ease,
+            background-color 150ms ease;
+
+        &:active {
+            scale: 0.96;
+        }
+    }
+
+    .row {
+        transition: background-color 150ms ease;
+
+        &:active {
+            background-color: color-mix(in srgb, var(--color-ink) 6%, var(--color-surface));
+        }
+    }
+
+    .rail {
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+    }
+
+    /* Folha: sobe com a curva do iOS e segue o dedo sem atraso enquanto é arrastada. */
+    .sheet {
+        --bleed: 48px; /* sobra abaixo da borda, para não abrir fresta ao puxar para cima */
+        margin-bottom: calc(-1 * var(--bleed));
+        padding-bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px)) + var(--bleed));
+        transform: translateY(var(--drawer-swipe-movement-y, 0px));
+        transition: transform 400ms var(--ease-drawer);
+
+        &[data-state='open'] {
+            animation: folha-sobe 400ms var(--ease-drawer);
+        }
+
+        &[data-state='closed'] {
+            animation: folha-desce 240ms var(--ease-drawer) forwards;
+        }
+
+        &[data-swiping] {
+            transition-duration: 0ms;
+        }
+    }
+
+    .sheet-backdrop {
+        opacity: calc(1 - var(--drawer-swipe-progress, 0));
+
+        &[data-state='open'] {
+            animation: surgir 300ms var(--ease-out);
+        }
+
+        &[data-state='closed'] {
+            animation: sumir 220ms var(--ease-out) forwards;
+        }
+    }
+
+    /* Passos de publicar: têm ordem, então andam para o lado. */
+    .step-fill {
+        transform-origin: left;
+        transition: scale 320ms var(--ease-in-out);
+    }
+
+    .step-forward-enter-active,
+    .step-back-enter-active {
+        transition:
+            opacity 240ms var(--ease-out),
+            translate 240ms var(--ease-out);
+    }
+
+    .step-forward-leave-active,
+    .step-back-leave-active {
+        position: absolute;
+        inset-inline: 1rem;
+        transition:
+            opacity 140ms var(--ease-out),
+            translate 240ms var(--ease-out);
+    }
+
+    .step-forward-enter-from,
+    .step-back-leave-to {
+        opacity: 0;
+        translate: 40px 0;
+    }
+
+    .step-forward-leave-to,
+    .step-back-enter-from {
+        opacity: 0;
+        translate: -40px 0;
+    }
+
+    /* O momento da marca: o aviso novo cai e é pregado no quadro. Uma vez, só para quem publicou. */
+    .pregado {
+        position: relative;
+        animation: pregar 560ms var(--ease-out) 180ms both;
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin-left: -10px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 35% 35%, #e0605f 0 30%, var(--color-alert) 31%);
+            box-shadow: 0 2px 2px rgb(0 0 0 / 0.3);
+            animation: alfinete 260ms var(--ease-out) 620ms both;
+        }
+    }
+}
+
+@keyframes folha-sobe {
+    from {
+        translate: 0 calc(100% - var(--bleed));
+    }
+}
+
+@keyframes folha-desce {
+    to {
+        translate: 0 calc(100% - var(--bleed));
+    }
+}
+
+@keyframes pregar {
+    from {
+        opacity: 0;
+        translate: 0 -36px;
+        rotate: -3deg;
+    }
+}
+
+@keyframes alfinete {
+    from {
+        opacity: 0;
+        translate: 0 -14px;
+        scale: 1.4;
+    }
+}
+
+/*
+ * Troca de tela. Entrar no perfil anda para o lado; publicar sobe; aba para aba só troca, sem direção.
+ * As barras ficam fora da foto da página e não se mexem.
+ */
+.app-bar {
+    view-transition-name: app-bar;
+}
+
+.tab-bar {
+    view-transition-name: tab-bar;
+}
+
+.action-bar {
+    view-transition-name: action-bar;
+}
+
+html {
+    --nav-in: 0 0;
+    --nav-out: 0 0;
+
+    @media (width < 640px) {
+        &[data-nav='forward'] {
+            --nav-in: 36px 0;
+            --nav-out: -36px 0;
+        }
+
+        &[data-nav='back'] {
+            --nav-in: -36px 0;
+            --nav-out: 36px 0;
+        }
+
+        &[data-nav='up'] {
+            --nav-in: 0 64px;
+        }
+
+        &[data-nav='down'] {
+            --nav-out: 0 64px;
+        }
+    }
+}
+
+::view-transition-old(root) {
+    animation: tela-sai 140ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+    animation: tela-entra 260ms var(--ease-out) both;
+}
+
+::view-transition-group(app-bar),
+::view-transition-group(tab-bar),
+::view-transition-group(action-bar) {
+    animation-duration: 200ms;
+    animation-timing-function: var(--ease-out);
+}
+
+@keyframes tela-sai {
+    to {
+        opacity: 0;
+        translate: var(--nav-out);
+    }
+}
+
+@keyframes tela-entra {
+    from {
+        opacity: 0;
+        translate: var(--nav-in);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
     }
 }

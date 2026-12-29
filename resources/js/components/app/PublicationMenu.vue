@@ -1,28 +1,19 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import {
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogOverlay,
-    DialogPortal,
-    DialogRoot,
-    DialogTitle,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuPortal,
-    DropdownMenuRoot,
-    DropdownMenuTrigger,
-} from 'reka-ui';
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui';
 import { Ellipsis, Flag, Pencil, EyeOff, RotateCcw, Siren } from 'lucide-vue-next';
 import Button from '@/components/ui/Button.vue';
+import Modal from '@/components/ui/Modal.vue';
+import { useFormat } from './useFormat';
 
 const props = defineProps({
     publication: { type: Object, required: true },
     moderator: { type: Boolean, default: false },
 });
 
+const app = useFormat();
+const menuOpen = ref(false);
 const authoritiesOpen = ref(false);
 const reportOpen = ref(false);
 const busy = ref(false);
@@ -31,15 +22,29 @@ const post = (name) => {
     busy.value = true;
     router.post(route(name, props.publication.id), {}, { preserveScroll: true, onFinish: () => (busy.value = false) });
 };
-const edit = () => router.visit(route('redirectUpdatePublication', props.publication.id));
 const contact = () => {
     post('contactAuthorities');
     authoritiesOpen.value = false;
 };
-
 const report = () => {
     post('reportPublication');
     reportOpen.value = false;
+};
+
+const actions = computed(() => {
+    const p = props.publication;
+    return [
+        p.can_manage && { label: 'Editar aviso', icon: Pencil, run: () => router.visit(route('redirectUpdatePublication', p.id)) },
+        props.moderator && !p.solved && p.status === 'aprovado' && { label: 'Acionar autoridades', icon: Siren, run: () => (authoritiesOpen.value = true) },
+        p.can_manage && p.active && { label: 'Desativar aviso', icon: EyeOff, run: () => post('deactivatePublication') },
+        p.can_manage && !p.active && { label: 'Reativar aviso', icon: RotateCcw, run: () => post('reactivatePublication') },
+        p.can_report && !p.has_reported && { label: 'Denunciar aviso', icon: Flag, run: () => (reportOpen.value = true) },
+    ].filter(Boolean);
+});
+// Na folha, a ação só roda depois que ela fecha: duas folhas ao mesmo tempo confundem.
+const pick = (action) => {
+    menuOpen.value = false;
+    setTimeout(action.run, 180);
 };
 
 const numbers = [
@@ -51,87 +56,69 @@ const numbers = [
     ['Defesa Civil', '199'],
 ];
 
+const trigger = 'press grid size-11 shrink-0 place-items-center rounded-full border-2 border-field bg-surface text-ink hover:border-ink';
 const item =
     'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-ink outline-none select-none data-[highlighted]:bg-brand data-[highlighted]:text-brand-ink';
 </script>
 
 <template>
-    <DropdownMenuRoot>
-        <DropdownMenuTrigger
-            :aria-label="`Opções do aviso: ${publication.title}`"
-            class="grid size-11 shrink-0 place-items-center rounded-full border-2 border-field bg-surface text-ink hover:border-ink"
-        >
+    <Modal v-if="app" v-model:open="menuOpen" :title="publication.title" description="O que você quer fazer com este aviso?">
+        <template #trigger>
+            <button type="button" :aria-label="`Opções do aviso: ${publication.title}`" :class="trigger">
+                <Ellipsis class="size-5" aria-hidden="true" />
+            </button>
+        </template>
+        <ul v-if="actions.length" class="flex flex-col divide-y-2 divide-line pb-2">
+            <li v-for="a in actions" :key="a.label">
+                <button type="button" class="press flex min-h-14 w-full items-center gap-3 text-left text-lg font-semibold" @click="pick(a)">
+                    <component :is="a.icon" class="size-6 text-brand" aria-hidden="true" /> {{ a.label }}
+                </button>
+            </li>
+        </ul>
+        <p v-if="publication.has_reported" class="pb-4 text-muted">Você já denunciou.</p>
+    </Modal>
+
+    <DropdownMenuRoot v-else>
+        <DropdownMenuTrigger :aria-label="`Opções do aviso: ${publication.title}`" :class="trigger">
             <Ellipsis class="size-5" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
             <DropdownMenuContent align="end" :side-offset="6" class="surge-menu z-50 min-w-56 rounded-2xl border-2 border-line bg-surface p-1.5 shadow-lg">
-                <DropdownMenuItem v-if="publication.can_manage" :class="item" @select="edit">
-                    <Pencil class="size-4" aria-hidden="true" /> Editar aviso
-                </DropdownMenuItem>
-                <DropdownMenuItem v-if="moderator && !publication.solved && publication.status === 'aprovado'" :class="item" @select="authoritiesOpen = true">
-                    <Siren class="size-4" aria-hidden="true" /> Acionar autoridades
-                </DropdownMenuItem>
-                <DropdownMenuItem v-if="publication.can_manage && publication.active" :class="item" @select="post('deactivatePublication')">
-                    <EyeOff class="size-4" aria-hidden="true" /> Desativar aviso
-                </DropdownMenuItem>
-                <DropdownMenuItem v-else-if="publication.can_manage" :class="item" @select="post('reactivatePublication')">
-                    <RotateCcw class="size-4" aria-hidden="true" /> Reativar aviso
-                </DropdownMenuItem>
-                <DropdownMenuItem v-if="publication.can_report && !publication.has_reported" :class="item" @select="reportOpen = true">
-                    <Flag class="size-4" aria-hidden="true" /> Denunciar aviso
+                <DropdownMenuItem v-for="a in actions" :key="a.label" :class="item" @select="a.run()">
+                    <component :is="a.icon" class="size-4" aria-hidden="true" /> {{ a.label }}
                 </DropdownMenuItem>
                 <p v-if="publication.has_reported" class="px-3 py-2 text-sm text-muted">Você já denunciou.</p>
             </DropdownMenuContent>
         </DropdownMenuPortal>
     </DropdownMenuRoot>
 
-    <DialogRoot v-if="moderator" v-model:open="authoritiesOpen">
-        <DialogPortal>
-            <DialogOverlay class="surge-fundo fixed inset-0 z-50 bg-ink/50" />
-            <DialogContent
-                class="surge-dialogo fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card border-2 border-line bg-surface p-6"
-            >
-                <DialogTitle class="display text-3xl">Acionar autoridades</DialogTitle>
-                <DialogDescription class="text-muted">
-                    O aviso “{{ publication.title }}” será marcado como resolvido e encaminhado. Em emergência, ligue:
-                </DialogDescription>
-                <ul class="grid grid-cols-2 gap-2">
-                    <li v-for="[name, phone] in numbers" :key="phone" class="flex items-baseline justify-between gap-2 rounded-xl border-2 border-line px-3 py-2">
-                        <span class="text-sm">{{ name }}</span>
-                        <a :href="`tel:${phone}`" class="display text-xl text-brand">{{ phone }}</a>
-                    </li>
-                </ul>
-                <div class="flex flex-wrap justify-end gap-2">
-                    <DialogClose as-child>
-                        <Button variant="outline">Cancelar</Button>
-                    </DialogClose>
-                    <Button variant="danger" :disabled="busy" @click="contact">
-                        <Siren aria-hidden="true" /> Marcar como encaminhado
-                    </Button>
-                </div>
-            </DialogContent>
-        </DialogPortal>
-    </DialogRoot>
+    <Modal
+        v-if="moderator"
+        v-model:open="authoritiesOpen"
+        title="Acionar autoridades"
+        :description="`O aviso “${publication.title}” será marcado como resolvido e encaminhado. Em emergência, ligue:`"
+    >
+        <ul class="grid grid-cols-2 gap-2">
+            <li v-for="[name, phone] in numbers" :key="phone" class="flex items-baseline justify-between gap-2 rounded-xl border-2 border-line px-3 py-2">
+                <span class="text-sm">{{ name }}</span>
+                <a :href="`tel:${phone}`" class="display text-xl text-brand">{{ phone }}</a>
+            </li>
+        </ul>
+        <template #close><Button variant="outline">Cancelar</Button></template>
+        <template #actions>
+            <Button variant="danger" :disabled="busy" @click="contact"><Siren aria-hidden="true" /> Marcar como encaminhado</Button>
+        </template>
+    </Modal>
 
-    <DialogRoot v-if="publication.can_report" v-model:open="reportOpen">
-        <DialogPortal>
-            <DialogOverlay class="surge-fundo fixed inset-0 z-50 bg-ink/50" />
-            <DialogContent
-                class="surge-dialogo fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card border-2 border-line bg-surface p-6"
-            >
-                <DialogTitle class="display text-3xl">Denunciar aviso</DialogTitle>
-                <DialogDescription class="text-muted">
-                    Denuncie se “{{ publication.title }}” for ofensivo, falso ou expuser alguém. Ele sai do quadro quando metade dos moradores ativos, mais um, denunciar (no mínimo 3). Não dá para desfazer.
-                </DialogDescription>
-                <div class="flex flex-wrap justify-end gap-2">
-                    <DialogClose as-child>
-                        <Button variant="outline">Cancelar</Button>
-                    </DialogClose>
-                    <Button variant="danger" :disabled="busy" @click="report">
-                        <Flag aria-hidden="true" /> Denunciar
-                    </Button>
-                </div>
-            </DialogContent>
-        </DialogPortal>
-    </DialogRoot>
+    <Modal
+        v-if="publication.can_report"
+        v-model:open="reportOpen"
+        title="Denunciar aviso"
+        :description="`Denuncie se “${publication.title}” for ofensivo, falso ou expuser alguém. Ele sai do quadro quando metade dos moradores ativos, mais um, denunciar (no mínimo 3). Não dá para desfazer.`"
+    >
+        <template #close><Button variant="outline">Cancelar</Button></template>
+        <template #actions>
+            <Button variant="danger" :disabled="busy" @click="report"><Flag aria-hidden="true" /> Denunciar</Button>
+        </template>
+    </Modal>
 </template>

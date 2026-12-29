@@ -44,7 +44,7 @@ const status = (active) =>
     <Head title="Membros" />
     <header class="flex flex-col gap-1.5">
         <p class="eyebrow">Moderação · membros</p>
-        <h1 class="display text-[clamp(2.4rem,6vw,3.6rem)]">Membros da comunidade</h1>
+        <h1 class="display text-[min(2.6rem,11cqi)]">Membros da comunidade</h1>
     </header>
 
     <section aria-labelledby="moradores" class="flex flex-col gap-4">

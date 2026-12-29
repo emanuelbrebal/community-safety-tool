@@ -23,7 +23,7 @@ test('lucia · publicar-aviso', async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 665));
   await page.getByRole('button', { name: 'Entrar como morador', exact: true }).nth(0).click();
   await page.waitForURL('**/feed*');
-  await defeito(page, 'Título do quadro cortado com letra em 150%', () => expect.poll(() => page.getByText('O que está acontecendo').filter({ visible: true }).first().evaluate(cabeNaTela), { timeout: 3000 }).toBe(true));
+  await expect.poll(() => page.getByText('O que está acontecendo').filter({ visible: true }).first().evaluate(cabeNaTela)).toBe(true); // corrigido em dez/2026
   await page.getByRole('link', { name: 'Nova publicação', exact: true }).click();
   await page.waitForURL('**/publication/create*');
   await page.getByRole('textbox', { name: 'Título', exact: true }).fill(`Lâmpada queimada na escada ${unico}`);
@@ -39,7 +39,7 @@ test('lucia · publicar-aviso', async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 568));
   await page.getByLabel('Hora aproximada', { exact: true }).fill('21:30');
   await page.getByRole('button', { name: 'Continuar para Anonimato', exact: true }).click();
-  await defeito(page, 'Nomes das etapas se atropelam com letra em 150%', () => expect.poll(() => page.getByText('Anonimato').filter({ visible: true }).first().evaluate(cabeNaTela), { timeout: 3000 }).toBe(true));
+  await expect.poll(() => page.getByText('Anonimato').filter({ visible: true }).first().evaluate(cabeNaTela)).toBe(true); // corrigido em dez/2026
   await page.evaluate(() => window.scrollTo(0, 1142));
   await page.getByRole('button', { name: 'Publicar aviso', exact: true }).click();
   await expect(page.getByText('Aviso enviado').filter({ visible: true }).first()).toBeVisible();

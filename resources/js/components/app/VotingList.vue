@@ -1,14 +1,39 @@
+<script>
+// Fora do setup: sobrevive à troca de tela, para o mesmo aviso não ser pregado de novo ao voltar.
+const pinned = new Set();
+</script>
+
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { Check, X } from 'lucide-vue-next';
 import Button from '@/components/ui/Button.vue';
 import PublicationCard from './PublicationCard.vue';
+import { useFormat } from './useFormat';
 
-defineProps({
+const props = defineProps({
     publications: { type: Array, default: () => [] },
     moderator: { type: Boolean, default: false },
 });
+
+const app = useFormat();
+// Só o aviso que acabou de ser publicado cai no quadro, como papel sendo pregado.
+const fresh = new Set(props.publications.filter((p) => p.is_mine && !pinned.has(p.id) && Date.now() - new Date(p.created_at) < 15000).map((p) => p.id));
+fresh.forEach((id) => pinned.add(id));
+const isNew = (p) => fresh.has(p.id);
+
+// O aviso novo vem primeiro: no trilho, os últimos ficam fora da vista.
+const ordered = computed(() => [...props.publications].sort((a, b) => Number(isNew(b)) - Number(isNew(a))));
+
+// No app, os avisos em votação viram um trilho: o card seguinte aparece cortado e convida a arrastar.
+const layout = computed(() =>
+    app.value
+        ? [
+              'rail relative -mx-4 -mt-5 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-8 pb-1 [&>*]:shrink-0 [&>*]:snap-start',
+              props.publications.length > 1 ? '[&>*]:w-[88%]' : '[&>*]:w-full',
+          ]
+        : 'relative grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))]',
+);
 
 const busy = ref(null);
 const post = (name, id) => {
@@ -35,13 +60,13 @@ const status = (p) => {
 <template>
     <section v-if="publications.length" aria-labelledby="votacao" class="flex flex-col gap-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="votacao" class="display text-3xl">{{ publications.every((p) => p.status === 'em_votacao') ? 'Em votação' : 'Fora do quadro' }}</h2>
+            <h2 id="votacao" class="display text-[min(1.875rem,8.5cqi)]">{{ publications.every((p) => p.status === 'em_votacao') ? 'Em votação' : 'Fora do quadro' }}</h2>
             <p class="text-sm text-muted">Em votação, entra quando o síndico ou 3 moradores aprovarem.</p>
         </div>
-        <TransitionGroup name="votacao" tag="div" class="relative grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))]" @before-leave="hold">
-            <PublicationCard v-for="p in publications" :key="p.id" :publication="p" :moderator="moderator" heading-level="h3">
+        <TransitionGroup name="votacao" tag="div" :class="layout" @before-leave="hold">
+            <PublicationCard v-for="p in ordered" :key="p.id" :class="isNew(p) && 'pregado'" :publication="p" :moderator="moderator" heading-level="h3">
                 <template #footer>
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-3.5">
+                    <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t-2 border-line pt-3.5">
                         <p class="text-sm font-semibold">{{ status(p) }}</p>
                         <div class="flex flex-wrap items-center gap-2">
                             <Button v-if="p.voting.can_reject" variant="outline" :disabled="busy === p.id" @click="post('rejectPublication', p.id)">
