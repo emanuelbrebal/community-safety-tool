@@ -5,6 +5,12 @@
 2. Em **Connect**, copie a *connection string* (termina com `?sslmode=require`). Ela é um segredo: cole só no Render.
 
 ## 2. Serviço no Render
+O `render.yaml` na raiz já declara o serviço e as variáveis. Para usá-lo: **New → Blueprint** → este repositório, e preencha `APP_KEY`, `APP_URL` e `DB_URL` quando o Render pedir (veja a tabela abaixo).
+
+Se o serviço já existe, o `name` no `render.yaml` precisa ser igual ao dele, e a tela deve oferecer assumir o serviço existente em vez de criar outro.
+
+Sem Blueprint, crie o serviço à mão:
+
 1. Crie a conta em render.com e conecte o GitHub.
 2. **New → Web Service** → repositório `community-safety-tool`, branch `main`.
 3. Language: **Docker**. Instance type: **Free**.
