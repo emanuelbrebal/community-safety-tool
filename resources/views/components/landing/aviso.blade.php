@@ -36,9 +36,9 @@
             @endif
             <span class="flex min-w-0 flex-col leading-tight">
                 <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span class="font-semibold">{{ $autor ?? 'Morador anônimo' }}</span>
+                    <span class="min-w-0 font-semibold wrap-break-word">{{ $autor ?? 'Morador anônimo' }}</span>
                     @if ($nota)
-                        <span class="rounded-full border border-brand px-2 py-px text-xs font-semibold whitespace-nowrap text-brand">{{ $nota }}</span>
+                        <span class="rounded-full border border-brand px-2 py-px text-xs font-semibold text-brand">{{ $nota }}</span>
                     @endif
                 </span>
                 @if ($quando)<span class="text-sm text-muted">{{ $quando }}</span>@endif

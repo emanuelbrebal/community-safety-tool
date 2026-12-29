@@ -70,9 +70,9 @@
 <main id="conteudo" tabindex="-1" class="focus:outline-none">
 
     {{-- Hero: o quadro do hall, com os avisos de verdade do produto --}}
-    <section class="{{ $wrap }} grid items-center gap-12 pt-14 pb-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:pt-20 lg:pb-28" aria-labelledby="titulo-hero">
+    <section class="{{ $wrap }} grid grid-cols-[minmax(0,1fr)] items-center gap-12 pt-14 pb-20 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:pt-20 lg:pb-28" aria-labelledby="titulo-hero">
         <div class="flex flex-col gap-6">
-            <h1 id="titulo-hero" class="display text-[clamp(2.9rem,6.6vw,5.4rem)] leading-[0.95]">O aviso do condomínio que não some no grupo.</h1>
+            <h1 id="titulo-hero" class="display text-[clamp(min(2.9rem,14.5vw),6.6vw,5.4rem)] wrap-break-word leading-[0.95]">O aviso do condomínio que não some no grupo.</h1>
             <p class="max-w-[44ch] text-lg">Um quadro de avisos para o seu prédio ou bairro. Quem vê um problema publica, os vizinhos aprovam e o síndico marca quando resolveu.</p>
             <div class="flex flex-wrap gap-3">
                 @if ($demo)
@@ -95,7 +95,7 @@
             </p>
         </div>
 
-        <div class="relative mx-auto grid w-full max-w-[560px] gap-7 pt-3 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8" aria-label="Exemplos de avisos no quadro" role="group">
+        <div class="relative mx-auto grid w-full max-w-[560px] grid-cols-[minmax(0,1fr)] gap-7 pt-3 sm:grid-cols-2 sm:gap-x-5 sm:gap-y-8" aria-label="Exemplos de avisos no quadro" role="group">
             <x-landing.aviso class="pinned pin-in sm:col-span-2 sm:mr-10 [--delay:120ms] [--tilt:-1.5deg]"
                 titulo="Vazamento na garagem do bloco B" autor="Carla Andrade" quando="ontem"
                 tipo="Manutenção" local="Garagem térrea, vaga 14" :urgencia="2"
@@ -111,14 +111,14 @@
 
     {{-- O problema: o grupo empurra o aviso para cima; o quadro segura --}}
     <section class="border-y-2 border-line bg-surface py-20" aria-labelledby="titulo-problema">
-        <div class="{{ $wrap }} grid items-center gap-12 lg:grid-cols-2">
+        <div class="{{ $wrap }} grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-2">
             <div class="flex flex-col gap-5">
-                <h2 id="titulo-problema" class="display text-[clamp(2.2rem,5vw,3.6rem)]">No grupo, o aviso dura 5 minutos.</h2>
+                <h2 id="titulo-problema" class="display text-[clamp(min(2.2rem,11vw),5vw,3.6rem)] wrap-break-word">No grupo, o aviso dura 5 minutos.</h2>
                 <p class="max-w-[46ch]">A lâmpada queimada vira meme, o vazamento some entre bom-dias e ninguém sabe se alguém já avisou o síndico.</p>
                 <p class="max-w-[46ch]">No quadro, cada aviso fica no lugar até alguém resolver. Dá para ver o que está aberto, o que é urgente e o que já foi feito, sem rolar a conversa.</p>
             </div>
 
-            <div class="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end">
+            <div class="grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-end">
                 <figure class="flex flex-col gap-3">
                     <div class="chat-fade flex h-[340px] flex-col justify-end gap-2 overflow-hidden rounded-card border-2 border-line bg-canvas p-4" aria-hidden="true">
                         <p class="max-w-[85%] self-start rounded-2xl rounded-bl-sm bg-surface px-3 py-2 text-sm"><strong class="block text-xs text-alert">Carla, 302</strong>Tem água pingando na garagem, perto da vaga 14</p>
@@ -143,10 +143,10 @@
     {{-- Como funciona: a vida de um aviso, em ordem --}}
     <section id="como-funciona" class="{{ $wrap }} flex flex-col gap-10 py-20" aria-labelledby="titulo-como">
         <div class="flex flex-col gap-3">
-            <h2 id="titulo-como" class="display text-[clamp(2.2rem,5vw,3.6rem)]">Como um aviso anda</h2>
+            <h2 id="titulo-como" class="display text-[clamp(min(2.2rem,11vw),5vw,3.6rem)] wrap-break-word">Como um aviso anda</h2>
             <p class="max-w-[52ch]">Do celular de quem viu até a marcação de resolvido, em três passos.</p>
         </div>
-        <ol class="grid gap-8 md:grid-cols-3">
+        <ol class="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-3">
             <li class="flex flex-col gap-4">
                 <p class="flex items-baseline gap-3"><span class="display text-5xl text-brand" aria-hidden="true">1</span><span class="display text-2xl">Quem viu publica</span></p>
                 <p class="max-w-[38ch]">Título, tipo, local, hora e uma foto se quiser. A urgência vem do tipo de ocorrência, ninguém precisa adivinhar.</p>
@@ -172,13 +172,13 @@
 
     {{-- Anonimato: o mesmo aviso, duas visões --}}
     <section id="anonimato" class="border-y-2 border-line bg-surface py-20" aria-labelledby="titulo-anonimato">
-        <div class="{{ $wrap }} grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div class="{{ $wrap }} grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div class="flex flex-col gap-5">
-                <h2 id="titulo-anonimato" class="display text-[clamp(2.2rem,5vw,3.6rem)]">Anônimo para os vizinhos. Não para o síndico.</h2>
+                <h2 id="titulo-anonimato" class="display text-[clamp(min(2.2rem,11vw),5vw,3.6rem)] wrap-break-word">Anônimo para os vizinhos. Não para o síndico.</h2>
                 <p class="max-w-[44ch]">Quem publica decide se o nome aparece. No anônimo, os vizinhos veem a máscara e o seu nome nem chega ao navegador deles: o servidor não envia.</p>
                 <p class="max-w-[44ch]">O síndico continua sabendo quem publicou, para poder responder e evitar abuso.</p>
             </div>
-            <div class="grid gap-6 sm:grid-cols-2">
+            <div class="grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2">
                 <figure class="flex flex-col gap-3">
                     <figcaption class="font-semibold">O que o vizinho vê</figcaption>
                     <x-landing.aviso titulo="Som alto depois das 22h no bloco C" quando="há 3 dias" tipo="Perturbação do sossego" :urgencia="2" />
@@ -192,7 +192,7 @@
     </section>
 
     {{-- Para o síndico: o painel em bento --}}
-    <section id="sindico" class="{{ $wrap }} grid items-center gap-12 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" aria-labelledby="titulo-sindico">
+    <section id="sindico" class="{{ $wrap }} grid grid-cols-[minmax(0,1fr)] items-center gap-12 py-20 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" aria-labelledby="titulo-sindico">
         <div class="order-2 grid grid-cols-2 gap-3 lg:order-1" aria-hidden="true">
             <div class="col-span-2 flex items-end justify-between gap-4 rounded-card border-2 border-ink bg-surface p-5 outline-3 outline-offset-2 outline-ink">
                 <span class="flex flex-col"><span class="font-semibold">Avisos abertos</span><span class="text-sm text-muted">ativos e ainda não resolvidos</span></span>
@@ -207,12 +207,12 @@
                 <span class="display text-2xl">Ver, editar e banir</span>
             </div>
             <div class="col-span-2 flex items-center justify-between gap-4 rounded-card border-2 border-line bg-surface p-5">
-                <span class="inline-flex items-center gap-2 font-semibold"><x-landing.icone nome="check" class="size-5 text-urg-low-edge" /> Resolvidos ou encaminhados</span>
+                <span class="flex min-w-0 items-center gap-2 font-semibold"><x-landing.icone nome="check" class="size-5 shrink-0 text-urg-low-edge" /><span class="min-w-0 wrap-break-word">Resolvidos ou encaminhados</span></span>
                 <span class="display text-5xl leading-none">3</span>
             </div>
         </div>
         <div class="order-1 flex flex-col gap-5 lg:order-2">
-            <h2 id="titulo-sindico" class="display text-[clamp(2.2rem,5vw,3.6rem)]">O síndico vê o que está aberto antes de tudo.</h2>
+            <h2 id="titulo-sindico" class="display text-[clamp(min(2.2rem,11vw),5vw,3.6rem)] wrap-break-word">O síndico vê o que está aberto antes de tudo.</h2>
             <p class="max-w-[44ch]">O painel resume a comunidade em números, e cada número abre a lista daqueles avisos. Os mais urgentes aparecem primeiro.</p>
             <ul class="flex flex-col gap-2">
                 <li class="flex gap-2"><x-landing.icone nome="check" class="mt-1 size-5 shrink-0 text-urg-low-edge" /> Marca avisos como resolvidos ou encaminhados às autoridades</li>
@@ -225,8 +225,8 @@
     {{-- O app de verdade, com o resto do que importa --}}
     <section id="veja-por-dentro" class="border-y-2 border-line bg-surface py-20" aria-labelledby="titulo-veja">
         <div class="{{ $wrap }} flex flex-col gap-10">
-            <div class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
-                <h2 id="titulo-veja" class="display text-[clamp(2.2rem,5vw,3.6rem)]">Veja por dentro</h2>
+            <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end">
+                <h2 id="titulo-veja" class="display text-[clamp(min(2.2rem,11vw),5vw,3.6rem)] wrap-break-word">Veja por dentro</h2>
                 <dl class="grid gap-x-8 gap-y-4 sm:grid-cols-3">
                     <div><dt class="font-semibold">Só a sua comunidade</dt><dd class="text-muted">Entra quem tem o código de convite.</dd></div>
                     <div><dt class="font-semibold">Pede o mínimo</dt><dd class="text-muted">Nome, e-mail e senha no cadastro.</dd></div>
@@ -242,9 +242,9 @@
     </section>
 
     {{-- Para quem avalia o código --}}
-    <section id="por-dentro" class="{{ $wrap }} grid gap-8 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" aria-labelledby="titulo-dentro">
+    <section id="por-dentro" class="{{ $wrap }} grid grid-cols-[minmax(0,1fr)] gap-8 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" aria-labelledby="titulo-dentro">
         <div class="flex flex-col gap-3">
-            <h2 id="titulo-dentro" class="display text-[clamp(2rem,4vw,2.8rem)]">Para quem avalia o código</h2>
+            <h2 id="titulo-dentro" class="display text-[clamp(min(2rem,11vw),4vw,2.8rem)] wrap-break-word">Para quem avalia o código</h2>
             <a class="inline-flex items-center gap-2 self-start font-semibold text-ink underline underline-offset-4" href="{{ $repo }}" rel="noopener"><x-landing.icone nome="github" class="size-5" /> Repositório no GitHub</a>
         </div>
         <ul class="grid gap-4 sm:grid-cols-2">
@@ -259,7 +259,7 @@
     <section class="on-brand bg-brand py-20 text-brand-ink" aria-labelledby="titulo-final">
         <div class="{{ $wrap }} flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
             <div class="flex flex-col gap-3">
-                <h2 id="titulo-final" class="display text-[clamp(2.4rem,6vw,4.4rem)]">Veja funcionando.</h2>
+                <h2 id="titulo-final" class="display text-[clamp(min(2.4rem,12vw),6vw,4.4rem)] wrap-break-word">Veja funcionando.</h2>
                 <p class="max-w-[44ch] text-brand-ink/90">@if ($demo) Entre como morador ou síndico na comunidade de demonstração. Nada do que você fizer afeta alguém de verdade. @else Entre com a sua conta ou crie uma com o código de convite. @endif</p>
             </div>
             <div class="flex flex-wrap gap-3">
