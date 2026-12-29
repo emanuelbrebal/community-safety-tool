@@ -6,8 +6,10 @@ Código e textos deste módulo foram escritos para o claude-kit. As ideias, o m�
 |---|---|---|---|
 | [mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers) | Copyright (c) 2026 Pierre Raffalli | 5d7ccc9 | persona + missão + orçamento, parada por repetição, missões reproduzir e melhorar |
 | [web-agent-testers](https://github.com/pierridotite/web-agent-testers) | Copyright (c) 2026 Pierre Raffalli | af82597 | caminho que vira teste Playwright, defeito conhecido que não derruba a suíte |
-| [emilkowalski/skills](https://github.com/emilkowalski/skills) | Copyright (c) 2026 Emil Kowalski | 3ee2f06 | filtro por frequência, curvas, durações, lista do que nunca fazer |
+| [emilkowalski/skills](https://github.com/emilkowalski/skills) | Copyright (c) 2026 Emil Kowalski | 3ee2f06 | filtro por frequência, curvas, durações, lista do que nunca fazer; ajustes de toque, área segura e folha (`mobile-native`, `gestures`) |
 | [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) | Copyright (c) 2025 LottieFiles | d77a9fc | lida e comparada; ficou só a ideia de uma curva assinatura por produto |
+
+A skill `react-view-transitions` da Vercel ([vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills), MIT no cabeçalho) confirmou a regra de direção entre telas; nada foi copiado.
 
 As skills oficiais do GSAP ([greensock/gsap-skills](https://github.com/greensock/gsap-skills), MIT) são indicadas, não copiadas.
 

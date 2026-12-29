@@ -37,6 +37,17 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            // Quem está logado, para a navegação ser a mesma em toda tela.
+            'viewer' => function () use ($request) {
+                $user = $request->user();
+
+                return $user ? [
+                    'id' => $user->id,
+                    'first_name' => $user->first_name,
+                    'profile_picture' => $user->profile_picture,
+                    'admin' => $user->communities()->wherePivot('role', 'admin')->exists(),
+                ] : null;
+            },
             // Mensagens de retorno dos controllers (->with('success'|'error', ...)).
             'flash' => fn () => [
                 'success' => $request->session()->get('success'),

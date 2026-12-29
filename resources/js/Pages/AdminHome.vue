@@ -50,7 +50,7 @@ const pressed = (key) => (filter.value === key ? 'outline-3 outline-offset-2 out
             <p class="eyebrow">{{ community ?? 'Sua comunidade' }} · moderação</p>
             <h1 class="display text-[clamp(2.4rem,6vw,3.6rem)]">Olá, {{ admin?.first_name ?? 'síndico' }}</h1>
         </div>
-        <Button :href="createHref" size="lg"><Plus aria-hidden="true" /> Nova publicação</Button>
+        <Button :href="createHref" size="lg" class="hidden lg:inline-flex"><Plus aria-hidden="true" /> Nova publicação</Button>
     </header>
 
     <section aria-label="Resumo da comunidade" class="grid grid-cols-2 gap-4 lg:grid-cols-4">

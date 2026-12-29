@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Atrás do proxy do provedor: sem isso as URLs saem em http.
         $middleware->trustProxies(at: '*');
         $middleware->web(append: [
+            // Antes dos outros: é ele que leva os erros de validação aos formulários.
+            \App\Http\Middleware\HandleInertiaRequests::class,
             \App\Http\Middleware\RegistraUltimoAcesso::class,
             \App\Http\Middleware\RestricoesDaDemo::class,
         ]);

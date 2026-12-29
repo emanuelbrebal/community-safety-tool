@@ -31,7 +31,7 @@ const when = computed(() => incidentWhen(p.value.incident_date, p.value.incident
     <article
         :class="
             cn(
-                'flex flex-col gap-3.5 rounded-card border-2 bg-surface p-5 sm:p-6',
+                'flex flex-col gap-3.5 rounded-card border-2 bg-surface p-5 @lg:p-6',
                 p.solved ? 'border-dashed border-field/60' : 'border-line',
             )
         "
@@ -62,7 +62,7 @@ const when = computed(() => incidentWhen(p.value.incident_date, p.value.incident
             </div>
         </div>
 
-        <component :is="headingLevel" :class="cn('display text-2xl sm:text-[1.7rem]', p.solved && 'text-muted')">
+        <component :is="headingLevel" :class="cn('display text-2xl @lg:text-[1.7rem]', p.solved && 'text-muted')">
             {{ p.title }}
         </component>
 

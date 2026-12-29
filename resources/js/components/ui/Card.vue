@@ -8,7 +8,7 @@ defineProps({
 </script>
 
 <template>
-    <component :is="as" :class="cn('rounded-card border-2 border-line bg-surface p-5 sm:p-6', $props.class)">
+    <component :is="as" :class="cn('rounded-card border-2 border-line bg-surface p-5 @lg:p-6', $props.class)">
         <slot />
     </component>
 </template>

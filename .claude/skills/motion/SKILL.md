@@ -1,7 +1,7 @@
 ---
 name: motion
 description: Decide se algo deve se mover e, se sim, escreve a animação certa (curva, duração, entrada, saída, interrupção, movimento reduzido) em CSS/Tailwind, Vue, React com Motion ou Expo com Reanimated, e confere quadro a quadro. Use ao criar ou ajustar animação, transição, toast, modal, menu, hover, toque, entrada de página ou gesto, e quando pedirem "anima isso", "deixa mais vivo", "tá travando", "tá com cara de IA" (movimento) ou "revisa as animações". Não use para vídeo nem para layout parado (front-end).
-argument-hint: <criar | revisar | cortar> <tela, componente ou diff>
+argument-hint: <criar | revisar | cortar | filmar> <tela, componente ou diff>
 ---
 
 # Motion
@@ -48,7 +48,9 @@ Use primeiro os tokens do projeto. Se não houver, crie estes, uma vez só, no a
 - Ferramenta mais barata que resolve: transição CSS → `@starting-style` → `@keyframes` → WAAPI → biblioteca. Não instale biblioteca por um fade.
 - O que a pessoa pode disparar duas vezes seguidas (toast, menu, chave) usa **transição**, que muda de rumo no meio. `@keyframes` recomeça do zero.
 
-Código pronto por stack: `references/receitas.md`. Abra só a seção da stack do projeto.
+Código pronto por stack: `references/receitas.md` (abra só a seção da stack). Pensou em instalar biblioteca? `references/pacotes.md` antes.
+
+**Direção tem significado.** Entrar num item anda para o lado e voltar desfaz; tarefa que se abre por cima (publicar, editar) sobe e desce; passos em ordem andam para o lado; **aba para aba não desliza**. Barras do topo e de baixo ficam paradas.
 
 ## 3. Nunca
 
@@ -76,9 +78,10 @@ Curva e duração não se julgam pelo código. Congele a animação e olhe os qu
 ```
 node $K/scripts/quadros.mjs <url> --clicar "Membros" --clicar "Banir"      # filma o último clique
 node $K/scripts/auditar.mjs resources/                                     # caça os "Nunca" no código
+node $K/scripts/filmar.mjs roteiro.mjs --out antes.mp4                     # vídeo de um caminho, com o toque visível
 ```
 
-`$K` é a pasta desta skill. `quadros.mjs` lista propriedade, duração e curva **reais** e salva 5 quadros. Procure: salto no primeiro quadro, origem errada, texto duplicado no meio, algo coberto. Depois dispare duas vezes rápido: precisa mudar de rumo sem pular.
+`$K` é a pasta desta skill. `quadros.mjs` lista propriedade, duração e curva **reais** e salva 5 quadros. `filmar.mjs` precisa de `ffmpeg` e serve para a pessoa conferir: grave o mesmo roteiro antes e depois. Nos quadros, procure: salto no primeiro quadro, origem errada, texto duplicado no meio, algo coberto. Depois dispare duas vezes rápido: precisa mudar de rumo sem pular.
 
 Item que o Vue ou o React desmonta por tempo some dos quadros de saída: confira esse no navegador, em câmera lenta (DevTools, aba Animations).
 
@@ -88,6 +91,7 @@ Sensação final (peso, ritmo) é de quem usa: diga o que a pessoa deve testar n
 
 - **criar**: passos 1 a 5.
 - **revisar**: não edita. Tabela `Onde | Hoje | Troque por | Por quê`, da mais vista para a menos vista, e veredito `LIBERADO` ou `AJUSTAR`.
+- **filmar**: grava o caminho pedido e entrega o vídeo, sem mudar código.
 - **cortar**: só remove ou reduz. Antes de apagar, veja se algo depende dela: estado inicial invisível, `transitionend`, foco, desmontagem.
 
 ## Saída

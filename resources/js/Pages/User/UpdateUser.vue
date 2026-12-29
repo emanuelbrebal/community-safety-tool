@@ -1,14 +1,20 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
-import { ArrowRight, House, MapPin, UserRound } from 'lucide-vue-next';
+import { Head, usePage } from '@inertiajs/vue3';
+import { ChevronRight, House, LogOut, MapPin, UserRound } from 'lucide-vue-next';
 import MainLayout from '@/Layouts/MainLayout.vue';
 import Avatar from '@/components/app/Avatar.vue';
+import Button from '@/components/ui/Button.vue';
+import NavLink from '@/components/app/NavLink.vue';
 
 defineOptions({ layout: MainLayout });
 
 const props = defineProps({
     user: Object,
 });
+
+// O síndico também abre o perfil de um morador: aí não há o que sair.
+const mine = usePage().props.viewer?.id === props.user.id;
+const logoutHref = route('logout');
 
 const person = {
     first_name: props.user.first_name,
@@ -24,27 +30,25 @@ const sections = [
 
 <template>
     <Head title="Perfil" />
-    <header class="flex flex-wrap items-center gap-4">
+    <header class="flex items-center gap-4">
         <div class="[&>*]:size-16! [&>*]:text-2xl"><Avatar :person="person" /></div>
-        <div class="flex flex-col gap-1">
+        <div class="flex min-w-0 flex-col gap-1">
             <p class="eyebrow">Perfil</p>
-            <h1 class="display text-[clamp(2.2rem,5vw,3.2rem)]">{{ [user.first_name, user.surname].filter(Boolean).join(' ') }}</h1>
+            <h1 class="display text-[min(2.2rem,10cqi)] break-words">{{ [user.first_name, user.surname].filter(Boolean).join(' ') }}</h1>
         </div>
     </header>
 
-    <nav aria-label="Seções do perfil" class="grid gap-4 md:grid-cols-3">
-        <Link
-            v-for="s in sections"
-            :key="s.title"
-            :href="s.href"
-            class="group flex flex-col gap-3 rounded-card border-2 border-line bg-surface p-6 text-ink no-underline transition-colors hover:border-ink"
-        >
-            <component :is="s.icon" class="size-7 text-brand" aria-hidden="true" />
-            <span class="display text-2xl">{{ s.title }}</span>
-            <span class="text-muted">{{ s.text }}</span>
-            <span class="mt-auto inline-flex items-center gap-1.5 font-semibold text-brand">
-                Editar <ArrowRight class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+    <nav aria-label="Seções do perfil" class="flex flex-col divide-y-2 divide-line overflow-hidden rounded-card border-2 border-line bg-surface">
+        <NavLink v-for="s in sections" :key="s.title" :href="s.href" motion="forward" class="row flex min-h-18 items-center gap-4 px-4 py-3 text-ink no-underline">
+            <component :is="s.icon" class="size-6 shrink-0 text-brand" aria-hidden="true" />
+            <span class="flex min-w-0 flex-1 flex-col">
+                <span class="font-semibold">{{ s.title }}</span>
+                <span class="text-sm text-muted">{{ s.text }}</span>
             </span>
-        </Link>
+            <ChevronRight class="size-5 shrink-0 text-muted" aria-hidden="true" />
+        </NavLink>
     </nav>
+
+    <Button v-if="mine" :href="logoutHref" method="post" variant="outline" class="min-h-13 w-full"><LogOut aria-hidden="true" /> Sair</Button>
+    <p class="text-center text-sm text-muted">Avisa Aí · projeto acadêmico de Emanuel Brebal</p>
 </template>
