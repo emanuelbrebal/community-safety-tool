@@ -52,6 +52,17 @@ class ModoDemoTest extends TestCase
         $this->get('/feed')->assertInertia(fn ($p) => $p->component('Home'));
     }
 
+    public function test_login_demo_grava_a_sessao_no_banco(): void
+    {
+        config(['session.driver' => 'database']);
+        $this->ligarDemo();
+
+        $this->post('/demo/morador')->assertRedirect(route('redirectHome'));
+
+        $user = User::where('email', DemoSeeder::EMAIL_MORADOR)->firstOrFail();
+        $this->assertDatabaseHas('sessions', ['user_id' => $user->id]);
+    }
+
     public function test_demo_sindico_loga_como_admin_e_ve_o_autor_das_anonimas(): void
     {
         $this->ligarDemo();

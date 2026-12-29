@@ -13,6 +13,7 @@
 
 | Variável | Valor |
 |---|---|
+| `APP_NAME` | `Avisa Aí` |
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
 | `APP_DEMO` | `true` |
@@ -22,7 +23,7 @@
 | `LOG_CHANNEL` | `stderr` |
 | `DB_CONNECTION` | `pgsql` |
 | `DB_URL` | a connection string do Neon |
-| `SESSION_DRIVER` | `file` |
+| `SESSION_DRIVER` | `database` |
 | `SESSION_SECURE_COOKIE` | `true` |
 | `CACHE_STORE` | `database` |
 | `QUEUE_CONNECTION` | `sync` |
@@ -36,5 +37,6 @@
 
 ## O que esperar do plano grátis
 - O serviço dorme após 15 min sem acesso; o primeiro acesso depois disso demora.
-- A cada reinício as publicações da comunidade demo voltam ao estado inicial.
+- A cada subida do serviço as publicações da comunidade demo voltam ao estado inicial. É esse o reset no plano grátis: o `demo:reset` diário do scheduler precisa de cron, que este deploy não configura.
+- O login continua valendo depois de o serviço dormir, porque a sessão fica no banco. Ela expira após 120 min sem uso.
 - Use um banco novo, só para a demonstração.

@@ -55,7 +55,7 @@ Sem Docker: aponte `DB_HOST=127.0.0.1` (e usuário/senha/banco) no `.env` para u
 
 Observações:
 
-- Use `SESSION_DRIVER=file`: o projeto não tem migration da tabela `sessions`.
+- As sessões ficam no banco (`SESSION_DRIVER=database`, tabela `sessions`).
 - As contas de desenvolvimento (`admin1@email.com` e `user1@email.com`, senha `123`) e o convite `VALE2026` só são criados em `local` e `testing`. Em produção o seed cria apenas os dados de referência e, com `APP_DEMO=true`, a demonstração.
 
 ## Testes
@@ -68,7 +68,7 @@ Os testes usam PostgreSQL, configurado em `.env.testing` (`comunidade_alerta_tes
 
 ## Modo demonstração
 
-Com `APP_DEMO=true`, `php artisan db:seed` também cria a comunidade fictícia "Residencial Exemplo" (convite `DEMO2026` em desenvolvimento, aleatório em produção) com contas de morador e síndico e 12 publicações. As rotas `POST /demo/morador` e `POST /demo/sindico` entram nessas contas sem senha; com `APP_DEMO=false` elas retornam 404. `php artisan demo:reset` recria os dados e roda uma vez por dia no scheduler quando o modo demo está ligado. As contas demo não trocam senha nem e-mail nem podem ser banidas, e a demonstração não aceita cadastro nem envio de imagem.
+Com `APP_DEMO=true`, `php artisan db:seed` também cria a comunidade fictícia "Residencial Exemplo" (convite `DEMO2026` em desenvolvimento, aleatório em produção) com contas de morador e síndico e 12 publicações. As rotas `POST /demo/morador` e `POST /demo/sindico` entram nessas contas sem senha; com `APP_DEMO=false` elas retornam 404. `php artisan demo:reset` recria os dados. Ele está agendado uma vez por dia no scheduler (exige cron) e o contêiner de deploy também o executa a cada subida; no plano grátis, sem cron, vale só este. As contas demo não trocam senha nem e-mail nem podem ser banidas, e a demonstração não aceita cadastro nem envio de imagem.
 
 ## Deploy
 
