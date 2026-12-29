@@ -30,7 +30,7 @@ class StorePublicationRequest extends FormRequest
             'incident_id' => ['required', 'integer', 'exists:incident_type,id'],
             'urgency_id' => ['required', 'integer', 'exists:urgency,id'],
             'anonymous' => ['boolean'],
-            'incident_date' => ['required', 'date', 'before_or_equal:today'],
+            'incident_date' => ['required', 'date', 'before_or_equal:'.now(config('app.local_timezone'))->toDateString()],
             'incident_time' => ['required', 'date_format:H:i,H:i:s'],
             'public_place' => ['nullable', 'string', 'max:255'],
             'number' => ['nullable', 'string', 'max:20'],
