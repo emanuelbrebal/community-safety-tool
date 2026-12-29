@@ -14,18 +14,27 @@ watch([success, error], () => (dismissed.value = false));
 
 <template>
     <div aria-live="polite" class="contents">
-        <div
-            v-if="!dismissed && (success || error)"
-            :role="error ? 'alert' : 'status'"
-            class="flex items-start gap-3 rounded-field border-2 bg-surface px-4 py-3"
-            :class="error ? 'border-alert' : 'border-urg-low-edge'"
+        <!-- Gruda abaixo da navegação: a resposta aparece mesmo com a página rolada. -->
+        <Transition
+            appear
+            enter-active-class="transition-[opacity,translate] duration-220 ease-out"
+            enter-from-class="opacity-0 -translate-y-3"
+            leave-active-class="transition-[opacity,translate] duration-160 ease-out"
+            leave-to-class="opacity-0 -translate-y-3"
         >
-            <CircleAlert v-if="error" class="mt-0.5 size-5 shrink-0 text-alert" aria-hidden="true" />
-            <Check v-else class="mt-0.5 size-5 shrink-0 text-urg-low-edge" aria-hidden="true" />
-            <p class="flex-1">{{ error || success }}</p>
-            <button type="button" class="-m-2 grid size-11 place-items-center rounded-full hover:bg-ink/5" aria-label="Fechar aviso" @click="dismissed = true">
-                <X class="size-4" aria-hidden="true" />
-            </button>
-        </div>
+            <div
+                v-if="!dismissed && (success || error)"
+                :role="error ? 'alert' : 'status'"
+                class="sticky top-26 z-30 flex items-start gap-3 rounded-field border-2 bg-surface px-4 py-3"
+                :class="error ? 'border-alert' : 'border-urg-low-edge'"
+            >
+                <CircleAlert v-if="error" class="mt-0.5 size-5 shrink-0 text-alert" aria-hidden="true" />
+                <Check v-else class="mt-0.5 size-5 shrink-0 text-urg-low-edge" aria-hidden="true" />
+                <p class="flex-1">{{ error || success }}</p>
+                <button type="button" class="-m-2 grid size-11 place-items-center rounded-full hover:bg-ink/5" aria-label="Fechar aviso" @click="dismissed = true">
+                    <X class="size-4" aria-hidden="true" />
+                </button>
+            </div>
+        </Transition>
     </div>
 </template>

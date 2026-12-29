@@ -39,3 +39,68 @@
         }
     }
 }
+
+/*
+ * Movimento do app. Só anima o que é ocasional: diálogo, menu, aviso do sistema e card que sai da votação.
+ * Etapas, filtros e troca de página ficam parados de propósito.
+ * Reka UI espera a saída terminar apenas com @keyframes; por isso não são transições.
+ * Usa a propriedade scale (não transform) porque o diálogo já é centralizado com translate.
+ */
+@keyframes surgir {
+    from {
+        opacity: 0;
+        scale: var(--de, 1);
+    }
+}
+
+@keyframes sumir {
+    to {
+        opacity: 0;
+        scale: var(--de, 1);
+    }
+}
+
+@layer components {
+    .surge-fundo,
+    .surge-dialogo,
+    .surge-menu {
+        &[data-state='open'] {
+            animation: surgir 220ms var(--ease-out);
+        }
+
+        &[data-state='closed'] {
+            animation: sumir 160ms var(--ease-out);
+        }
+    }
+
+    .surge-dialogo {
+        --de: 0.96;
+    }
+
+    .surge-menu {
+        --de: 0.96;
+        transform-origin: var(--reka-dropdown-menu-content-transform-origin);
+
+        &[data-state='open'] {
+            animation-duration: 160ms;
+        }
+
+        &[data-state='closed'] {
+            animation-duration: 120ms;
+        }
+    }
+
+    /* Card que sai da votação: some na hora do fluxo e os vizinhos fecham o espaço. */
+    .votacao-move {
+        transition: transform 240ms var(--ease-in-out);
+    }
+
+    .votacao-leave-active {
+        position: absolute;
+        transition: opacity 160ms var(--ease-out);
+    }
+
+    .votacao-leave-to {
+        opacity: 0;
+    }
+}
