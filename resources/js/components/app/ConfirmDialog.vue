@@ -17,9 +17,9 @@ const open = defineModel('open', { type: Boolean, default: false });
     <DialogRoot v-model:open="open">
         <DialogTrigger as-child><slot name="trigger" /></DialogTrigger>
         <DialogPortal>
-            <DialogOverlay class="fixed inset-0 z-50 bg-ink/50" />
+            <DialogOverlay class="surge-fundo fixed inset-0 z-50 bg-ink/50" />
             <DialogContent
-                class="fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-card border-2 border-line bg-surface p-6"
+                class="surge-dialogo fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-card border-2 border-line bg-surface p-6"
             >
                 <DialogTitle class="display text-3xl">{{ title }}</DialogTitle>
                 <DialogDescription v-if="description" class="text-muted">{{ description }}</DialogDescription>

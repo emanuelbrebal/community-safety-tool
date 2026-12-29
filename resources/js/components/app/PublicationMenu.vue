@@ -64,7 +64,7 @@ const item =
             <Ellipsis class="size-5" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
-            <DropdownMenuContent align="end" :side-offset="6" class="z-50 min-w-56 rounded-2xl border-2 border-line bg-surface p-1.5 shadow-lg">
+            <DropdownMenuContent align="end" :side-offset="6" class="surge-menu z-50 min-w-56 rounded-2xl border-2 border-line bg-surface p-1.5 shadow-lg">
                 <DropdownMenuItem v-if="publication.can_manage" :class="item" @select="edit">
                     <Pencil class="size-4" aria-hidden="true" /> Editar aviso
                 </DropdownMenuItem>
@@ -87,9 +87,9 @@ const item =
 
     <DialogRoot v-if="moderator" v-model:open="authoritiesOpen">
         <DialogPortal>
-            <DialogOverlay class="fixed inset-0 z-50 bg-ink/50" />
+            <DialogOverlay class="surge-fundo fixed inset-0 z-50 bg-ink/50" />
             <DialogContent
-                class="fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card border-2 border-line bg-surface p-6"
+                class="surge-dialogo fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card border-2 border-line bg-surface p-6"
             >
                 <DialogTitle class="display text-3xl">Acionar autoridades</DialogTitle>
                 <DialogDescription class="text-muted">
@@ -115,9 +115,9 @@ const item =
 
     <DialogRoot v-if="publication.can_report" v-model:open="reportOpen">
         <DialogPortal>
-            <DialogOverlay class="fixed inset-0 z-50 bg-ink/50" />
+            <DialogOverlay class="surge-fundo fixed inset-0 z-50 bg-ink/50" />
             <DialogContent
-                class="fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card border-2 border-line bg-surface p-6"
+                class="surge-dialogo fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,480px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card border-2 border-line bg-surface p-6"
             >
                 <DialogTitle class="display text-3xl">Denunciar aviso</DialogTitle>
                 <DialogDescription class="text-muted">

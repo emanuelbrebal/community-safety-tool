@@ -33,6 +33,10 @@
     --color-urg-crit: #f33535;
     --color-urg-crit-edge: #c62828;
 
+    /* Movimento: uma curva para entrar e sair, outra para o que muda de lugar */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
     --radius-card: 20px;
     --radius-field: 14px;
 }
